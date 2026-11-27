@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "PackerSolutions Partner",
+    "slug": "packersolutions-vendor",
+    "version": "2.43.0",
+    "orientation": "portrait",
+    "scheme": "packersolutions",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#0F172A"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.packersolutions.vendor"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0F172A"
+      },
+      "package": "com.packersolutions.vendor"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
