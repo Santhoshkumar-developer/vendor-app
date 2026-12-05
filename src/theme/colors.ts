@@ -1,10 +1,17 @@
 export const Colors = {
-  // Brand & Primary
-  navyDeep: '#0F172A',
-  navyElevated: '#1E293B',
-  brandBlue: '#2563EB',
-  brandBlueDark: '#1D4ED8',
-  brandBlueLight: '#EFF6FF',
+  // Brand & Primary (Parcel Club Royal Blue + Electric Lime Aesthetic)
+  royalBlue: '#062D8F',
+  royalBlueDeep: '#041E66',
+  royalBlueMid: '#0D3BB5',
+  electricLime: '#D9FF26',
+  electricLimeHover: '#C8F015',
+  electricLimeText: '#0B1528',
+
+  navyDeep: '#062D8F',
+  navyElevated: '#0D3BB5',
+  brandBlue: '#0D3BB5',
+  brandBlueDark: '#062D8F',
+  brandBlueLight: '#EEF3FF',
   brandBlueSoft: '#DBEAFE',
   indigoAccent: '#4F46E5',
 
@@ -28,14 +35,14 @@ export const Colors = {
   orangeTagBg: '#FFEDD5',
 
   // Surfaces & Typography
-  background: '#F8FAFC',
+  background: '#F4F7FC',
   surface: '#FFFFFF',
-  surfaceMuted: '#F1F5F9',
+  surfaceMuted: '#EDF2F9',
   border: '#E2E8F0',
   borderSubtle: '#F1F5F9',
-  textPrimary: '#0F172A',
+  textPrimary: '#0B1528',
   textSecondary: '#475569',
-  textMuted: '#94A3B8',
+  textMuted: '#8B9BB4',
   white: '#FFFFFF',
 };
 

@@ -95,7 +95,7 @@ export default function LoginScreen() {
       setLoading(true);
       try {
         await verifyOtpAndSignIn(targetMobile, code);
-        router.replace('/(tabs)/orders');
+        router.replace('/(tabs)');
       } catch (err: any) {
         setErrorMsg(err?.message || 'OTP verification failed');
         setLoading(false);
@@ -136,7 +136,7 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       await verifyOtpAndSignIn(mobile, code);
-      router.replace('/(tabs)/orders');
+      router.replace('/(tabs)');
     } catch (err: any) {
       setLoading(false);
       setErrorMsg(err?.message || 'OTP verification failed');
@@ -167,7 +167,7 @@ export default function LoginScreen() {
             </View>
           </View>
           <Text style={styles.heroSubtitle}>
-            Sign in to manage shifting orders, wallet payouts & fleet schedules
+            Sign in to manage shifting orders, dispatch offers & fleet schedules
           </Text>
 
           {/* Incoming SMS Auto-Read Banner */}
@@ -266,7 +266,7 @@ export default function LoginScreen() {
                     <Ionicons
                       name="arrow-forward"
                       size={18}
-                      color={Colors.white}
+                      color={Colors.electricLimeText}
                     />
                   </>
                 )}
@@ -572,8 +572,8 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     marginTop: 18,
-    backgroundColor: Colors.brandBlue,
-    borderRadius: 14,
+    backgroundColor: Colors.electricLime,
+    borderRadius: 999,
     paddingVertical: 16,
     flexDirection: 'row',
     alignItems: 'center',
@@ -582,9 +582,9 @@ const styles = StyleSheet.create({
     ...Shadows.card,
   },
   primaryButtonText: {
-    color: Colors.white,
+    color: Colors.electricLimeText,
     fontSize: 15,
-    fontWeight: '800',
+    fontWeight: '900',
   },
   otpHeaderRow: {
     flexDirection: 'row',

@@ -35,7 +35,6 @@ export default function RootLayout() {
         <Stack.Screen name="index" />
         <Stack.Screen name="login" />
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="wallet/transactions" />
         <Stack.Screen name="more/my-details" />
         <Stack.Screen name="more/completed-orders" />
         <Stack.Screen name="orders/[id]/index" />

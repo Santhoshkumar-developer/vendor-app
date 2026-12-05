@@ -6,12 +6,14 @@ import {
   StyleSheet,
   ScrollView,
   Linking,
+  Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppHeader } from '../../src/components/AppHeader';
 import { useAppStore } from '../../src/store/authStore';
 import { Colors, Shadows } from '../../src/theme/colors';
+import { AppImages } from '../../src/constants/images';
 
 /**
  * Screen 3 - More Screen (Redesigned Partner Hub)
@@ -55,16 +57,11 @@ export default function MoreScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Partner Identity Banner Card */}
         <View style={styles.partnerHeroCard}>
-          <View style={styles.avatarCircle}>
-            <Text style={styles.avatarInitials}>
-              {vendor.name
-                .split(' ')
-                .map(part => part[0])
-                .join('')
-                .slice(0, 2)
-                .toUpperCase()}
-            </Text>
-          </View>
+          <Image
+            source={AppImages.partnerFleet}
+            style={styles.avatarPhoto}
+            resizeMode="cover"
+          />
           <View style={{ flex: 1 }}>
             <View style={styles.nameBadgeRow}>
               <Text style={styles.partnerName}>{vendor.name}</Text>
@@ -73,7 +70,7 @@ export default function MoreScreen() {
                   <Ionicons
                     name="checkmark-circle"
                     size={12}
-                    color={Colors.emerald}
+                    color={Colors.electricLimeText}
                   />
                   <Text style={styles.verifiedPillText}>Active</Text>
                 </View>
@@ -304,20 +301,13 @@ const styles = StyleSheet.create({
     marginBottom: 18,
     ...Shadows.elevated,
   },
-  avatarCircle: {
-    width: 58,
-    height: 58,
+  avatarPhoto: {
+    width: 62,
+    height: 62,
     borderRadius: 18,
-    backgroundColor: Colors.brandBlue,
-    alignItems: 'center',
-    justifyContent: 'center',
     borderWidth: 2,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
-  },
-  avatarInitials: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: Colors.white,
+    borderColor: Colors.electricLime,
+    backgroundColor: Colors.royalBlueDeep,
   },
   nameBadgeRow: {
     flexDirection: 'row',
@@ -333,15 +323,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(16, 185, 129, 0.16)',
+    backgroundColor: Colors.electricLime,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 999,
   },
   verifiedPillText: {
     fontSize: 10,
-    fontWeight: '700',
-    color: '#6EE7B7',
+    fontWeight: '900',
+    color: Colors.electricLimeText,
   },
   partnerTradeName: {
     fontSize: 13,

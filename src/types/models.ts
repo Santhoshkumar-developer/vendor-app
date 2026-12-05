@@ -82,8 +82,14 @@ export interface Order {
   amount_to_collect: number;
   supervisor_name: string | null;
   pickup_address: string;
+  pickup_city?: string;
+  pickup_state?: string;
+  pickup_pincode?: string;
   pickup_meta: string; // e.g., "1 | Lift Absent | 50 Meters"
   drop_address: string;
+  drop_city?: string;
+  drop_state?: string;
+  drop_pincode?: string;
   drop_meta: string;   // e.g., "4 | Lift Absent | 50 Meters"
   has_modification: boolean;
   // Workflow & Partner Assignment fields
@@ -121,6 +127,10 @@ export interface Order {
 
   // Packers & Movers Specific
   survey_file_name?: string;
+  inventory_pdf_url?: string;
+  inventory_pdf_drive_id?: string;
+  inventory_pdf_folder_url?: string;
+  inventory_pdf_size?: number;
   materials_to_take?: MaterialToTake[];
   packing_type?: string;
   addon_services?: string[];

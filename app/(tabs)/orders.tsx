@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -11,13 +11,15 @@ import {
   Modal,
   TextInput,
   Alert,
+  Image,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAppStore } from '../../src/store/authStore';
 import { Colors, Shadows } from '../../src/theme/colors';
+import { AppImages } from '../../src/constants/images';
 import { Order } from '../../src/types/models';
 
 type OrderFilterTab = 'Available' | 'Requested' | 'Upcoming';
@@ -161,6 +163,7 @@ function isOrderToday(tripDatetime: string): boolean {
  */
 export default function OrdersScreen() {
   const router = useRouter();
+  const { tab } = useLocalSearchParams<{ tab?: string }>();
   const insets = useSafeAreaInsets();
   const topInset = Math.max(
     insets.top,
@@ -181,6 +184,12 @@ export default function OrdersScreen() {
   );
 
   const [activeTab, setActiveTab] = useState<OrderFilterTab>('Upcoming');
+
+  useEffect(() => {
+    if (tab === 'Available' || tab === 'Requested' || tab === 'Upcoming') {
+      setActiveTab(tab);
+    }
+  }, [tab]);
   const [upcomingFilter, setUpcomingFilter] = useState<UpcomingFilter>('All');
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
   const [rejectModalOrderId, setRejectModalOrderId] = useState<string | null>(null);
@@ -474,13 +483,11 @@ export default function OrdersScreen() {
         )}
         {filteredOrders.length === 0 ? (
           <View style={styles.emptyStateCard}>
-            <View style={styles.emptyIllustrationCircle}>
-              <MaterialCommunityIcons
-                name="truck-check-outline"
-                size={42}
-                color={Colors.brandBlue}
-              />
-            </View>
+            <Image
+              source={AppImages.emptyDispatch}
+              style={styles.emptyIllustrationImage}
+              resizeMode="cover"
+            />
 
             <Text style={styles.emptyTitle}>
               No {activeTab} Orders Right Now
@@ -540,6 +547,7 @@ export default function OrdersScreen() {
                 order.drop_address,
                 order.drop_area
               );
+              const isTransport = order.order_type === 'Transport';
 
               return (
                 <TouchableOpacity
@@ -549,6 +557,15 @@ export default function OrdersScreen() {
                   activeOpacity={0.85}
                 >
                   <View style={styles.compactCardRow}>
+                    <Image
+                      source={
+                        isTransport
+                          ? AppImages.serviceTransport
+                          : AppImages.servicePackers
+                      }
+                      style={styles.orderCardThumb}
+                      resizeMode="cover"
+                    />
                     {/* Left Column: Date/Time, Package, Service & Distance */}
                     <View style={styles.compactLeftCol}>
                       <View style={styles.compactDateRow}>
@@ -930,14 +947,17 @@ const styles = StyleSheet.create({
     marginTop: 8,
     ...Shadows.card,
   },
-  emptyIllustrationCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: Colors.brandBlueLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 18,
+  emptyIllustrationImage: {
+    width: 140,
+    height: 110,
+    borderRadius: 18,
+    marginBottom: 16,
+  },
+  orderCardThumb: {
+    width: 56,
+    height: 64,
+    borderRadius: 12,
+    backgroundColor: Colors.surfaceMuted,
   },
   emptyTitle: {
     fontSize: 18,
@@ -958,18 +978,18 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   refreshBtn: {
-    backgroundColor: Colors.brandBlue,
+    backgroundColor: Colors.electricLime,
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: 999,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
   refreshBtnText: {
-    color: Colors.white,
+    color: Colors.electricLimeText,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '900',
   },
   completedShortcutBtn: {
     backgroundColor: Colors.brandBlueLight,
@@ -1005,9 +1025,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   todayBadge: {
-    backgroundColor: Colors.amberLight,
+    backgroundColor: Colors.electricLime,
     borderWidth: 1,
-    borderColor: Colors.amberBorder,
+    borderColor: Colors.electricLimeHover,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 999,
@@ -1015,7 +1035,7 @@ const styles = StyleSheet.create({
   todayBadgeText: {
     fontSize: 10,
     fontWeight: '900',
-    color: Colors.amberDark,
+    color: Colors.electricLimeText,
     letterSpacing: 0.5,
   },
   orderTopRow: {

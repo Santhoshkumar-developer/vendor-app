@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Colors, Shadows } from '../../src/theme/colors';
@@ -13,12 +13,12 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: Colors.brandBlue,
+        tabBarActiveTintColor: Colors.royalBlue,
         tabBarInactiveTintColor: Colors.textMuted,
         tabBarStyle: [
           styles.tabBar,
           {
-            height: 60 + bottomInset,
+            height: 62 + bottomInset,
             paddingBottom: bottomInset,
           },
         ],
@@ -26,28 +26,32 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen
-        name="orders"
+        name="index"
         options={{
-          title: 'Orders',
+          title: 'Home',
           tabBarIcon: ({ color, focused }) => (
-            <MaterialCommunityIcons
-              name={focused ? 'briefcase-check' : 'briefcase-outline'}
-              size={23}
-              color={String(color)}
-            />
+            <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
+              <Ionicons
+                name={focused ? 'home' : 'home-outline'}
+                size={21}
+                color={focused ? Colors.royalBlue : String(color)}
+              />
+            </View>
           ),
         }}
       />
       <Tabs.Screen
-        name="wallet"
+        name="orders"
         options={{
-          title: 'Wallet',
+          title: 'Orders',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? 'wallet' : 'wallet-outline'}
-              size={22}
-              color={String(color)}
-            />
+            <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
+              <MaterialCommunityIcons
+                name={focused ? 'briefcase-check' : 'briefcase-outline'}
+                size={22}
+                color={focused ? Colors.royalBlue : String(color)}
+              />
+            </View>
           ),
         }}
       />
@@ -56,11 +60,13 @@ export default function TabsLayout() {
         options={{
           title: 'More',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? 'grid' : 'grid-outline'}
-              size={21}
-              color={String(color)}
-            />
+            <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
+              <Ionicons
+                name={focused ? 'grid' : 'grid-outline'}
+                size={20}
+                color={focused ? Colors.royalBlue : String(color)}
+              />
+            </View>
           ),
         }}
       />
@@ -70,7 +76,7 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   tabBar: {
-    height: Platform.OS === 'ios' ? 84 : 68,
+    height: Platform.OS === 'ios' ? 86 : 70,
     paddingTop: 8,
     paddingBottom: Platform.OS === 'ios' ? 24 : 10,
     backgroundColor: Colors.surface,
@@ -80,7 +86,15 @@ const styles = StyleSheet.create({
   },
   tabLabel: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '800',
     marginTop: 2,
+  },
+  iconWrap: {
+    paddingHorizontal: 14,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  iconWrapActive: {
+    backgroundColor: Colors.electricLime,
   },
 });

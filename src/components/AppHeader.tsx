@@ -43,7 +43,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     } else if (router.canGoBack()) {
       router.back();
     } else {
-      router.replace('/(tabs)/orders');
+      router.replace('/(tabs)');
     }
   };
 

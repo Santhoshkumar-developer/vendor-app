@@ -5,12 +5,14 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppHeader } from '../../src/components/AppHeader';
 import { useAppStore } from '../../src/store/authStore';
 import { Colors, Shadows } from '../../src/theme/colors';
+import { AppImages } from '../../src/constants/images';
 
 /**
  * Screen 3.2 - Completed Orders Screen (Sub-screen of More)
@@ -58,13 +60,24 @@ export default function CompletedOrdersScreen() {
         </View>
 
         {/* Completed Orders Feed */}
-        {completedOrders.map(order => (
+        {completedOrders.map(order => {
+          const isTransport = order.order_type === 'Transport';
+          return (
           <TouchableOpacity
             key={order.booking_id}
             style={styles.orderCard}
             onPress={() => router.push(`/orders/${order.booking_id}`)}
             activeOpacity={0.82}
           >
+            <Image
+              source={
+                isTransport
+                  ? AppImages.serviceTransport
+                  : AppImages.servicePackers
+              }
+              style={styles.cardThumb}
+              resizeMode="cover"
+            />
             {/* Left Logistics Column */}
             <View style={styles.leftColumn}>
               <View style={styles.dateRow}>
@@ -130,7 +143,8 @@ export default function CompletedOrdersScreen() {
               </View>
             </View>
           </TouchableOpacity>
-        ))}
+          );
+        })}
       </ScrollView>
     </View>
   );
@@ -176,8 +190,15 @@ const styles = StyleSheet.create({
   summaryPayout: {
     fontSize: 20,
     fontWeight: '900',
-    color: '#34D399',
+    color: Colors.electricLime,
     marginTop: 4,
+  },
+  cardThumb: {
+    width: 52,
+    height: 60,
+    borderRadius: 12,
+    marginRight: 12,
+    backgroundColor: Colors.surfaceMuted,
   },
   orderCard: {
     backgroundColor: Colors.surface,

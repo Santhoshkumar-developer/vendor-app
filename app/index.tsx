@@ -5,12 +5,13 @@ import {
   StyleSheet,
   Animated,
   ActivityIndicator,
+  Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useAppStore } from '../src/store/authStore';
 import { Colors } from '../src/theme/colors';
+import { AppImages } from '../src/constants/images';
 
 /**
  * Screen 0.1 - Initial Splash Screen
@@ -49,7 +50,7 @@ export default function SplashScreen() {
       setTimeout(() => {
         if (!isMounted) return;
         if (hasValidSession) {
-          router.replace('/(tabs)/orders');
+          router.replace('/(tabs)');
         } else {
           router.replace('/login');
         }
@@ -75,10 +76,10 @@ export default function SplashScreen() {
         ]}
       >
         <View style={styles.logoEmblem}>
-          <MaterialCommunityIcons
-            name="truck-fast"
-            size={44}
-            color={Colors.amberGold}
+          <Image
+            source={AppImages.heroParcelCourier}
+            style={styles.logoEmblemImage}
+            resizeMode="cover"
           />
         </View>
 
@@ -139,29 +140,32 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   logoEmblem: {
-    width: 92,
-    height: 92,
-    borderRadius: 28,
-    backgroundColor: Colors.navyElevated,
-    borderWidth: 1.5,
-    borderColor: 'rgba(245, 158, 11, 0.45)',
+    width: 112,
+    height: 112,
+    borderRadius: 30,
+    backgroundColor: Colors.royalBlueDeep,
+    borderWidth: 2,
+    borderColor: Colors.electricLime,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 20,
   },
+  logoEmblemImage: {
+    width: '100%',
+    height: '100%',
+  },
   brandBadge: {
-    backgroundColor: 'rgba(37, 99, 235, 0.25)',
-    borderWidth: 1,
-    borderColor: 'rgba(96, 165, 250, 0.4)',
-    paddingHorizontal: 12,
-    paddingVertical: 4,
+    backgroundColor: Colors.electricLime,
+    paddingHorizontal: 14,
+    paddingVertical: 5,
     borderRadius: 999,
     marginBottom: 12,
   },
   brandBadgeText: {
-    color: '#93C5FD',
+    color: Colors.electricLimeText,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '900',
     letterSpacing: 1.4,
   },
   brandTitle: {

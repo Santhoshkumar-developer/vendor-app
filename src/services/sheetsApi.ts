@@ -189,8 +189,14 @@ function normalizeSheetOrder(raw: any): Order {
     amount_to_collect: Number(raw?.amount_to_collect ?? 0),
     supervisor_name: supervisorName,
     pickup_address: String(raw?.pickup_address || ''),
+    pickup_city: raw?.pickup_city ? String(raw.pickup_city) : undefined,
+    pickup_state: raw?.pickup_state ? String(raw.pickup_state) : undefined,
+    pickup_pincode: raw?.pickup_pincode ? String(raw.pickup_pincode) : undefined,
     pickup_meta: String(raw?.pickup_meta || ''),
     drop_address: String(raw?.drop_address || ''),
+    drop_city: raw?.drop_city ? String(raw.drop_city) : undefined,
+    drop_state: raw?.drop_state ? String(raw.drop_state) : undefined,
+    drop_pincode: raw?.drop_pincode ? String(raw.drop_pincode) : undefined,
     drop_meta: String(raw?.drop_meta || ''),
     has_modification: normalizeAppSheetBoolean(raw?.has_modification, false),
     order_status: normalizeWorkflowStatus(raw?.order_status, legacyStatus),
@@ -249,6 +255,19 @@ function normalizeSheetOrder(raw: any): Order {
     survey_file_name: raw?.survey_file_name
       ? String(raw.survey_file_name)
       : undefined,
+    inventory_pdf_url: raw?.inventory_pdf_url
+      ? String(raw.inventory_pdf_url)
+      : undefined,
+    inventory_pdf_drive_id: raw?.inventory_pdf_drive_id
+      ? String(raw.inventory_pdf_drive_id)
+      : undefined,
+    inventory_pdf_folder_url: raw?.inventory_pdf_folder_url
+      ? String(raw.inventory_pdf_folder_url)
+      : undefined,
+    inventory_pdf_size:
+      raw?.inventory_pdf_size !== undefined && raw?.inventory_pdf_size !== ''
+        ? Number(raw.inventory_pdf_size)
+        : undefined,
     materials_to_take: Array.isArray(materialsToTake)
       ? materialsToTake
       : undefined,
