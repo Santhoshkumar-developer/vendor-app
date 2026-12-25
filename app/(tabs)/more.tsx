@@ -7,34 +7,37 @@ import {
   ScrollView,
   Linking,
   Image,
+  Platform,
+  StatusBar as RNStatusBar,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { AppHeader } from '../../src/components/AppHeader';
 import { useAppStore } from '../../src/store/authStore';
-import { Colors, Shadows } from '../../src/theme/colors';
+import { Colors } from '../../src/theme/colors';
 import { AppImages } from '../../src/constants/images';
 
 /**
- * Screen 3 - More Screen (Redesigned Partner Hub)
- * Preserves:
- * 1. "My Details" -> Screen 3.1
- * 2. "Completed Orders" -> Screen 3.2
- * 3. "Performance"
- * 4. "Logout" -> Clears 24h session & routes to 0.2 Login
- * 5. Customer Support Card: "Contact Us" ("For any queries or help") + "Call Us" button
- * 6. Footer: "Version 2.43.0"
+ * More / Partner Hub Screen
+ * Blinkit Partner App style matching Stitch `more_partner_hub/code.html`
  */
 export default function MoreScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const topInset = Math.max(
+    insets.top,
+    Platform.OS === 'android' ? RNStatusBar.currentHeight || 32 : 44
+  );
+
   const vendor = useAppStore(state => state.vendor);
   const orders = useAppStore(state => state.orders);
   const logout = useAppStore(state => state.logout);
 
-  const [showPerformanceCard, setShowPerformanceCard] = useState(false);
+  const [showPerformanceCard, setShowPerformanceCard] = useState(true);
 
   const completedOrdersCount = orders.filter(
-    o => o.status === 'Completed'
+    o => o.order_status === 'COMPLETED' || o.status === 'Completed'
   ).length;
 
   const handleLogout = async () => {
@@ -48,233 +51,198 @@ export default function MoreScreen() {
 
   return (
     <View style={styles.screen}>
-      <AppHeader
-        title="More"
-        subtitle="Partner Account, Fulfillment History & Helpdesk"
-        showBack
-      />
-
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Partner Identity Banner Card */}
-        <View style={styles.partnerHeroCard}>
-          <Image
-            source={AppImages.partnerFleet}
-            style={styles.avatarPhoto}
-            resizeMode="cover"
-          />
-          <View style={{ flex: 1 }}>
-            <View style={styles.nameBadgeRow}>
-              <Text style={styles.partnerName}>{vendor.name}</Text>
-              {vendor.active && (
-                <View style={styles.verifiedPill}>
-                  <Ionicons
-                    name="checkmark-circle"
-                    size={12}
-                    color={Colors.electricLimeText}
-                  />
-                  <Text style={styles.verifiedPillText}>Active</Text>
-                </View>
-              )}
+      <StatusBar style="light" />
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Partner Profile Hero Card */}
+        <View style={[styles.darkHero, { paddingTop: topInset + 16 }]}>
+          <View style={styles.heroRow}>
+            <Image
+              source={AppImages.partnerFleet}
+              style={styles.avatarPhoto}
+              resizeMode="cover"
+            />
+            <View style={{ flex: 1, gap: 3 }}>
+              <View style={styles.nameBadgeRow}>
+                <Text style={styles.partnerName} numberOfLines={1}>
+                  {vendor.name || 'Partner'}
+                </Text>
+                {vendor.active && (
+                  <View style={styles.activePill}>
+                    <View style={styles.activeDot} />
+                    <Text style={styles.activePillText}>Active</Text>
+                  </View>
+                )}
+              </View>
+              <Text style={styles.partnerTradeName} numberOfLines={1}>
+                {vendor.trade_name}
+              </Text>
+              <Text style={styles.partnerMobile}>+91 {vendor.mobile}</Text>
             </View>
-            <Text style={styles.partnerTradeName}>{vendor.trade_name}</Text>
-            <Text style={styles.partnerMobile}>+91 {vendor.mobile}</Text>
           </View>
         </View>
 
-        {/* Menu Tiles */}
-        <View style={styles.menuGroup}>
-          {/* 1. My Details */}
-          <TouchableOpacity
-            style={styles.menuTile}
-            onPress={() => router.push('/more/my-details')}
-            activeOpacity={0.8}
-          >
-            <View style={styles.menuTileLeft}>
-              <View
-                style={[
-                  styles.menuIconBox,
-                  { backgroundColor: Colors.brandBlueLight },
-                ]}
-              >
-                <Ionicons
-                  name="id-card-outline"
-                  size={21}
-                  color={Colors.brandBlue}
-                />
-              </View>
-              <View>
-                <Text style={styles.menuTileTitle}>My Details</Text>
-                <Text style={styles.menuTileSub}>
-                  KYC profile, trade name & verification status
-                </Text>
-              </View>
-            </View>
-            <Ionicons
-              name="chevron-forward"
-              size={19}
-              color={Colors.textSecondary}
-            />
-          </TouchableOpacity>
-
-          {/* 2. Completed Orders */}
-          <TouchableOpacity
-            style={styles.menuTile}
-            onPress={() => router.push('/more/completed-orders')}
-            activeOpacity={0.8}
-          >
-            <View style={styles.menuTileLeft}>
-              <View
-                style={[
-                  styles.menuIconBox,
-                  { backgroundColor: Colors.emeraldLight },
-                ]}
-              >
-                <MaterialCommunityIcons
-                  name="clipboard-check-multiple-outline"
-                  size={21}
-                  color={Colors.emeraldDark}
-                />
-              </View>
-              <View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <Text style={styles.menuTileTitle}>Completed Orders</Text>
-                  <View style={styles.countChip}>
-                    <Text style={styles.countChipText}>
-                      {completedOrdersCount}
-                    </Text>
-                  </View>
+        <View style={styles.mainContent}>
+          {/* Grouped Menu Card */}
+          <View style={styles.menuCard}>
+            {/* 1. My Details */}
+            <TouchableOpacity
+              style={[styles.menuRow, styles.menuRowBorder]}
+              onPress={() => router.push('/more/my-details')}
+              activeOpacity={0.8}
+            >
+              <View style={styles.menuLeft}>
+                <View style={styles.iconBoxSubtle}>
+                  <Ionicons
+                    name="id-card-outline"
+                    size={20}
+                    color={Colors.onSurface}
+                  />
                 </View>
-                <Text style={styles.menuTileSub}>
-                  Full shifting history, payouts & modifications
-                </Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.menuTitle}>My Details</Text>
+                  <Text style={styles.menuSub}>
+                    Read-only KYC & business profile
+                  </Text>
+                </View>
               </View>
-            </View>
-            <Ionicons
-              name="chevron-forward"
-              size={19}
-              color={Colors.textSecondary}
-            />
-          </TouchableOpacity>
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={Colors.onSurfaceMuted}
+              />
+            </TouchableOpacity>
 
-          {/* 3. Performance */}
-          <TouchableOpacity
-            style={styles.menuTile}
-            onPress={() => setShowPerformanceCard(prev => !prev)}
-            activeOpacity={0.8}
-          >
-            <View style={styles.menuTileLeft}>
-              <View
-                style={[
-                  styles.menuIconBox,
-                  { backgroundColor: Colors.amberLight },
-                ]}
-              >
-                <Ionicons
-                  name="stats-chart"
-                  size={20}
-                  color={Colors.amberDark}
-                />
+            {/* 2. Completed Orders */}
+            <TouchableOpacity
+              style={[styles.menuRow, styles.menuRowBorder]}
+              onPress={() => router.push('/more/completed-orders')}
+              activeOpacity={0.8}
+            >
+              <View style={styles.menuLeft}>
+                <View style={styles.iconBoxSubtle}>
+                  <Ionicons
+                    name="checkmark-circle-outline"
+                    size={20}
+                    color={Colors.onSurface}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.menuTitle}>Completed Orders</Text>
+                  <Text style={styles.menuSub}>
+                    {completedOrdersCount} fulfilled dispatches & payouts
+                  </Text>
+                </View>
               </View>
-              <View>
-                <Text style={styles.menuTileTitle}>Performance</Text>
-                <Text style={styles.menuTileSub}>
-                   SLA compliance, tier rating & customer score
-                </Text>
-              </View>
-            </View>
-            <Ionicons
-              name={showPerformanceCard ? 'chevron-up' : 'chevron-forward'}
-              size={19}
-              color={Colors.textSecondary}
-            />
-          </TouchableOpacity>
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={Colors.onSurfaceMuted}
+              />
+            </TouchableOpacity>
 
-          {showPerformanceCard && (
-            <View style={styles.performanceDrawer}>
-              <View style={styles.perfMetricBox}>
-                <Text style={styles.perfMetricVal}>96.4%</Text>
-                <Text style={styles.perfMetricLbl}>On-Time Arrival</Text>
+            {/* 3. Performance */}
+            <TouchableOpacity
+              style={[styles.menuRow, styles.menuRowBorder]}
+              onPress={() => setShowPerformanceCard(prev => !prev)}
+              activeOpacity={0.8}
+            >
+              <View style={styles.menuLeft}>
+                <View style={styles.iconBoxYellow}>
+                  <MaterialCommunityIcons
+                    name="chart-line"
+                    size={20}
+                    color={Colors.onPrimarySoft}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.menuTitle}>Performance</Text>
+                  <Text style={styles.menuSub}>
+                    On-time arrival, rating & vendor tier
+                  </Text>
+                </View>
               </View>
-              <View style={styles.perfMetricBox}>
-                <Text style={styles.perfMetricVal}>4.8 ★</Text>
-                <Text style={styles.perfMetricLbl}>Customer Rating</Text>
-              </View>
-              <View style={styles.perfMetricBox}>
-                <Text style={styles.perfMetricVal}>{vendor.tier}</Text>
-                <Text style={styles.perfMetricLbl}>Current Tier</Text>
-              </View>
-            </View>
-          )}
+              <Ionicons
+                name={showPerformanceCard ? 'chevron-up' : 'chevron-down'}
+                size={18}
+                color={Colors.onSurfaceMuted}
+              />
+            </TouchableOpacity>
 
-          {/* 4. Logout */}
-          <TouchableOpacity
-            style={[styles.menuTile, { marginBottom: 0 }]}
-            onPress={handleLogout}
-            activeOpacity={0.8}
-          >
-            <View style={styles.menuTileLeft}>
-              <View
-                style={[
-                  styles.menuIconBox,
-                  { backgroundColor: Colors.roseLight },
-                ]}
-              >
-                <Ionicons
-                  name="log-out-outline"
-                  size={21}
-                  color={Colors.roseDark}
-                />
+            {showPerformanceCard && (
+              <View style={styles.perfDrawer}>
+                <View style={styles.perfBox}>
+                  <Text style={[styles.perfVal, { color: Colors.success }]}>
+                    96.4%
+                  </Text>
+                  <Text style={styles.perfLbl}>On-Time</Text>
+                </View>
+                <View style={styles.perfBox}>
+                  <Text style={styles.perfVal}>4.8 ★</Text>
+                  <Text style={styles.perfLbl}>Rating</Text>
+                </View>
+                <View style={styles.perfBox}>
+                  <Text style={styles.perfVal} numberOfLines={1}>
+                    {(vendor.tier || 'Bronze').replace(' Vendor', '')}
+                  </Text>
+                  <Text style={styles.perfLbl}>Tier</Text>
+                </View>
               </View>
-              <View>
-                <Text style={[styles.menuTileTitle, { color: Colors.roseDark }]}>
+            )}
+
+            {/* 4. Logout */}
+            <TouchableOpacity
+              style={styles.menuRow}
+              onPress={handleLogout}
+              activeOpacity={0.8}
+            >
+              <View style={styles.menuLeft}>
+                <View style={styles.iconBoxDanger}>
+                  <Ionicons
+                    name="log-out-outline"
+                    size={20}
+                    color={Colors.onDangerContainer}
+                  />
+                </View>
+                <Text style={[styles.menuTitle, { color: Colors.danger }]}>
                   Logout
                 </Text>
-                <Text style={styles.menuTileSub}>
-                  End current 24-hour partner session
-                </Text>
               </View>
-            </View>
-            <Ionicons
-              name="chevron-forward"
-              size={19}
-              color={Colors.roseDark}
-            />
-          </TouchableOpacity>
-        </View>
-
-        {/* Customer Support Card: Contact Us + Call Us */}
-        <View style={styles.contactCard}>
-          <View style={styles.contactLeft}>
-            <View style={styles.supportHeadsetCircle}>
-              <MaterialCommunityIcons
-                name="headset"
-                size={24}
-                color={Colors.brandBlue}
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={Colors.danger}
               />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.contactTitle}>Contact Us</Text>
-              <Text style={styles.contactSubtitle}>
-                For any queries or help
-              </Text>
-            </View>
+            </TouchableOpacity>
           </View>
 
-          <TouchableOpacity
-            style={styles.callUsButton}
-            onPress={handleCallSupport}
-            activeOpacity={0.85}
-          >
-            <Ionicons name="call" size={15} color={Colors.white} />
-            <Text style={styles.callUsButtonText}>Call Us</Text>
-          </TouchableOpacity>
-        </View>
+          {/* Contact Us Support Card */}
+          <View style={styles.contactCard}>
+            <View style={styles.contactHeaderRow}>
+              <Text style={styles.contactTitle}>Contact Us</Text>
+              <View style={styles.deskPill}>
+                <Text style={styles.deskPillText}>24x7 Partner Desk</Text>
+              </View>
+            </View>
+            <Text style={styles.contactSub}>
+              Need urgent help with an active loading bay, customer escalation,
+              or payout settlement?
+            </Text>
+            <TouchableOpacity
+              style={styles.callUsBtn}
+              onPress={handleCallSupport}
+              activeOpacity={0.85}
+            >
+              <Ionicons name="call" size={16} color={Colors.onPrimary} />
+              <Text style={styles.callUsBtnText}>Call Us</Text>
+            </TouchableOpacity>
+          </View>
 
-        {/* Footer Version */}
-        <View style={styles.footerContainer}>
-          <Text style={styles.versionText}>Version 2.43.0</Text>
-          <Text style={styles.versionSubText}>
-            PackerSolutions Vendor Order Management
+          {/* Footer Version */}
+          <Text style={styles.footerVersion}>
+            PackerSolutions Partner · App Version 2.43.0
           </Text>
         </View>
       </ScrollView>
@@ -285,197 +253,217 @@ export default function MoreScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.canvas,
   },
   scrollContent: {
-    padding: 18,
-    paddingBottom: 36,
+    paddingBottom: 32,
   },
-  partnerHeroCard: {
-    backgroundColor: Colors.navyDeep,
-    borderRadius: 22,
-    padding: 18,
+  darkHero: {
+    backgroundColor: Colors.darkSurface,
+    paddingHorizontal: 16,
+    paddingBottom: 22,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+  },
+  heroRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    marginBottom: 18,
-    ...Shadows.elevated,
   },
   avatarPhoto: {
-    width: 62,
-    height: 62,
-    borderRadius: 18,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     borderWidth: 2,
-    borderColor: Colors.electricLime,
-    backgroundColor: Colors.royalBlueDeep,
+    borderColor: Colors.primary,
+    backgroundColor: Colors.darkSurfaceElevated,
   },
   nameBadgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    flexWrap: 'wrap',
   },
   partnerName: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: Colors.white,
+    fontSize: 20,
+    fontWeight: '700',
+    color: Colors.onDarkSurface,
   },
-  verifiedPill: {
+  activePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: Colors.electricLime,
+    gap: 5,
+    backgroundColor: Colors.successContainer,
     paddingHorizontal: 8,
-    paddingVertical: 2,
+    paddingVertical: 3,
     borderRadius: 999,
   },
-  verifiedPillText: {
-    fontSize: 10,
-    fontWeight: '900',
-    color: Colors.electricLimeText,
+  activeDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: Colors.success,
+  },
+  activePillText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.onSuccessContainer,
   },
   partnerTradeName: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#CBD5E1',
-    marginTop: 2,
+    fontSize: 14,
+    fontWeight: '500',
+    color: Colors.primary,
   },
   partnerMobile: {
-    fontSize: 12,
-    color: '#94A3B8',
-    marginTop: 2,
+    fontSize: 13,
+    fontWeight: '600',
+    color: Colors.onDarkSurfaceMuted,
+    fontVariant: ['tabular-nums'],
   },
-  menuGroup: {
-    gap: 12,
-    marginBottom: 20,
-  },
-  menuTile: {
-    backgroundColor: Colors.surface,
-    borderRadius: 18,
+  mainContent: {
     padding: 16,
+    gap: 16,
+  },
+  menuCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: Colors.outline,
+    overflow: 'hidden',
+  },
+  menuRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    ...Shadows.card,
+    padding: 16,
+    gap: 12,
   },
-  menuTileLeft: {
+  menuRowBorder: {
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.outline,
+  },
+  menuLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 12,
     flex: 1,
   },
-  menuIconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 13,
+  iconBoxSubtle: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: Colors.surfaceSubtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  menuTileTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: Colors.textPrimary,
+  iconBoxYellow: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: Colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  menuTileSub: {
+  iconBoxDanger: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: Colors.dangerContainer,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  menuTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.onSurface,
+  },
+  menuSub: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: Colors.onSurfaceMuted,
     marginTop: 2,
   },
-  countChip: {
-    backgroundColor: Colors.emeraldLight,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 999,
-  },
-  countChipText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: Colors.emeraldDark,
-  },
-  performanceDrawer: {
+  perfDrawer: {
     flexDirection: 'row',
-    backgroundColor: Colors.surfaceMuted,
-    borderRadius: 16,
+    gap: 8,
     padding: 14,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    justifyContent: 'space-around',
+    backgroundColor: Colors.canvas,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.outline,
   },
-  perfMetricBox: {
+  perfBox: {
+    flex: 1,
+    backgroundColor: Colors.surface,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.outline,
+    paddingVertical: 10,
+    paddingHorizontal: 6,
     alignItems: 'center',
   },
-  perfMetricVal: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: Colors.textPrimary,
+  perfVal: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: Colors.onSurface,
+    fontVariant: ['tabular-nums'],
   },
-  perfMetricLbl: {
+  perfLbl: {
     fontSize: 11,
-    color: Colors.textSecondary,
+    fontWeight: '600',
+    color: Colors.onSurfaceMuted,
     marginTop: 2,
   },
   contactCard: {
     backgroundColor: Colors.surface,
-    borderRadius: 20,
-    padding: 18,
-    borderWidth: 1.5,
-    borderColor: Colors.brandBlueSoft,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: Colors.outline,
+    padding: 16,
+    gap: 12,
+  },
+  contactHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    ...Shadows.card,
-  },
-  contactLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    flex: 1,
-  },
-  supportHeadsetCircle: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: Colors.brandBlueLight,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   contactTitle: {
     fontSize: 16,
-    fontWeight: '800',
-    color: Colors.textPrimary,
+    fontWeight: '700',
+    color: Colors.onSurface,
   },
-  contactSubtitle: {
+  deskPill: {
+    backgroundColor: Colors.surfaceSubtle,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  deskPillText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.onSurfaceMuted,
+  },
+  contactSub: {
     fontSize: 12,
-    color: Colors.textSecondary,
-    marginTop: 2,
+    color: Colors.onSurfaceMuted,
+    lineHeight: 18,
   },
-  callUsButton: {
-    backgroundColor: Colors.brandBlue,
-    paddingVertical: 12,
-    paddingHorizontal: 18,
-    borderRadius: 12,
+  callUsBtn: {
+    backgroundColor: Colors.primary,
+    borderRadius: 999,
+    paddingVertical: 13,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'center',
+    gap: 8,
   },
-  callUsButtonText: {
-    color: Colors.white,
+  callUsBtnText: {
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '600',
+    color: Colors.onPrimary,
   },
-  footerContainer: {
-    marginTop: 28,
-    alignItems: 'center',
-  },
-  versionText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.textSecondary,
-  },
-  versionSubText: {
-    fontSize: 11,
-    color: Colors.textMuted,
-    marginTop: 2,
+  footerVersion: {
+    textAlign: 'center',
+    fontSize: 12,
+    color: Colors.onSurfaceMuted,
+    marginTop: 4,
   },
 });

@@ -16,7 +16,7 @@ import * as Clipboard from 'expo-clipboard';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppHeader } from '../../../src/components/AppHeader';
 import { useAppStore } from '../../../src/store/authStore';
-import { Colors, Shadows } from '../../../src/theme/colors';
+import { Colors } from '../../../src/theme/colors';
 import { AppImages } from '../../../src/constants/images';
 
 function formatFileSize(bytes?: number): string {
@@ -45,10 +45,9 @@ function getInitials(name?: string): string {
 }
 
 /**
- * Vendor Order Details Screen
- * Synced with admin-app's Order Details layout (Hero Summary, Customer Card,
- * Visual Route Timeline, Loading/Unloading Contacts, Inventory PDF & Items,
- * Schedule & Fare Breakdown) while preserving Accept & Reject actions as-is.
+ * Order Details Screen
+ * Blinkit Partner App style matching Stitch `order_details/code.html`
+ * Synced with admin-app fields + sticky bottom Accept/Reject & Reject Reason Modal.
  */
 export default function OrderDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -69,9 +68,9 @@ export default function OrderDetailsScreen() {
 
   const REJECT_REASONS = [
     'Vehicle Unavailable',
-    'Out of Service Area',
+    'Rate Too Low',
+    'Route Too Far',
     'Schedule Conflict',
-    'Distance Too Far',
     'Other',
   ];
 
@@ -93,15 +92,6 @@ export default function OrderDetailsScreen() {
       </View>
     );
   }
-
-  const headerTitleMap: Record<string, string> = {
-    Available: 'Available Order',
-    Unassigned: 'Requested Order',
-    Upcoming: 'Upcoming Order',
-    Completed: 'Completed Order',
-    Cancelled: 'Cancelled Order',
-  };
-  const headerTitle = headerTitleMap[order.status] || 'Order Details';
 
   const isTransport = order.order_type === 'Transport';
   const serviceName = isTransport ? 'Transportation' : 'Packers and Movers';
@@ -178,7 +168,7 @@ export default function OrderDetailsScreen() {
     try {
       await Clipboard.setStringAsync(order.booking_id);
     } catch {
-      // Ignore clipboard errors on unsupported environments
+      // Ignore clipboard errors
     }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -187,36 +177,16 @@ export default function OrderDetailsScreen() {
   const getStatusStyle = () => {
     switch (order.status) {
       case 'Completed':
-        return {
-          bg: 'rgba(16, 185, 129, 0.22)',
-          border: Colors.emerald,
-          text: '#34D399',
-        };
+        return { bg: Colors.successContainer, text: Colors.onSuccessContainer };
       case 'Upcoming':
-        return {
-          bg: 'rgba(217, 255, 38, 0.2)',
-          border: Colors.electricLime,
-          text: Colors.electricLime,
-        };
+        return { bg: Colors.successContainer, text: Colors.onSuccessContainer };
       case 'Unassigned':
-        return {
-          bg: 'rgba(96, 165, 250, 0.22)',
-          border: '#60A5FA',
-          text: '#93C5FD',
-        };
+        return { bg: Colors.warningContainer, text: Colors.onWarningContainer };
       case 'Cancelled':
-        return {
-          bg: 'rgba(244, 63, 94, 0.22)',
-          border: Colors.rose,
-          text: '#FDA4AF',
-        };
+        return { bg: Colors.dangerContainer, text: Colors.onDangerContainer };
       case 'Available':
       default:
-        return {
-          bg: Colors.electricLime,
-          border: Colors.electricLime,
-          text: Colors.electricLimeText,
-        };
+        return { bg: Colors.primary, text: Colors.onPrimary };
     }
   };
 
@@ -224,725 +194,560 @@ export default function OrderDetailsScreen() {
 
   return (
     <View style={styles.screen}>
-      <AppHeader
-        title={headerTitle}
-        subtitle={`${serviceName} • ${order.booking_id}`}
-        showBack
-      />
+      <AppHeader title="Order Details" showBack />
 
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          canAcceptOrReject && { paddingBottom: 104 },
+        ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* ============================================================ */}
-        {/* EXECUTIVE ROYAL BLUE HERO SUMMARY CARD                       */}
-        {/* ============================================================ */}
+        {/* Dark Charcoal Hero Summary Card */}
         <View style={styles.heroCard}>
           <View style={styles.heroTopRow}>
-            <View style={styles.heroLeft}>
-              <Image
-                source={
-                  isTransport
-                    ? AppImages.serviceTransport
-                    : AppImages.servicePackers
-                }
-                style={styles.heroServiceThumb}
-                resizeMode="cover"
-              />
-              <View style={{ flex: 1 }}>
-                <TouchableOpacity
-                  style={styles.copyIdRow}
-                  onPress={handleCopyBookingId}
-                  activeOpacity={0.75}
-                >
-                  <Text style={styles.heroBookingId}>{order.booking_id}</Text>
-                  <View style={styles.copyPill}>
-                    <Ionicons
-                      name={copied ? 'checkmark' : 'copy-outline'}
-                      size={11}
-                      color={copied ? Colors.electricLime : '#CBD5E1'}
-                    />
-                    <Text
-                      style={[
-                        styles.copyPillText,
-                        copied && { color: Colors.electricLime },
-                      ]}
-                    >
-                      {copied ? 'Copied' : 'Copy'}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-                <Text style={styles.heroServiceName}>{serviceName}</Text>
-              </View>
-            </View>
-
-            <View
-              style={[
-                styles.heroStatusPill,
-                {
-                  backgroundColor: statusStyle.bg,
-                  borderColor: statusStyle.border,
-                },
-              ]}
+            <TouchableOpacity
+              style={styles.copyBookingBtn}
+              onPress={handleCopyBookingId}
+              activeOpacity={0.75}
             >
-              <Text
-                style={[styles.heroStatusText, { color: statusStyle.text }]}
+              <Text style={styles.monoBookingId}>#{order.booking_id}</Text>
+              <Ionicons
+                name={copied ? 'checkmark' : 'copy-outline'}
+                size={14}
+                color={Colors.primary}
+              />
+              {copied && <Text style={styles.copiedText}>Copied</Text>}
+            </TouchableOpacity>
+
+            <View style={styles.heroBadgeCluster}>
+              <View style={styles.serviceTypePill}>
+                <Text style={styles.serviceTypeText}>{serviceName}</Text>
+              </View>
+              <View
+                style={[styles.heroStatusPill, { backgroundColor: statusStyle.bg }]}
               >
-                {order.status}
-              </Text>
+                <Text style={[styles.heroStatusText, { color: statusStyle.text }]}>
+                  {order.status === 'Available' ? 'Offer Open' : order.status}
+                </Text>
+              </View>
             </View>
           </View>
 
-          {/* 3-Column KPI Metrics inside Hero */}
-          <View style={styles.heroMetricsRow}>
-            <View style={styles.heroMetricItem}>
-              <Text style={styles.heroMetricLabel}>PARTNER PAYOUT</Text>
-              <Text
-                style={[
-                  styles.heroMetricValue,
-                  { color: Colors.electricLime },
-                ]}
-              >
+          {/* 3-Column KPI Strip */}
+          <View style={styles.kpiStrip}>
+            <View style={styles.kpiCell}>
+              <Text style={styles.kpiLabel}>Partner Payout</Text>
+              <Text style={[styles.kpiValue, { color: Colors.primary }]}>
                 ₹{finalPayoutAmount.toLocaleString('en-IN')}
               </Text>
             </View>
-            <View style={styles.heroMetricDivider} />
-            <View style={styles.heroMetricItem}>
-              <Text style={styles.heroMetricLabel}>VOLUME</Text>
-              <Text style={styles.heroMetricValue}>
+            <View style={styles.kpiDivider} />
+            <View style={styles.kpiCell}>
+              <Text style={styles.kpiLabel}>Volume</Text>
+              <Text style={styles.kpiValue}>
                 {order.total_volume_cft || 0} CFT
               </Text>
             </View>
-            <View style={styles.heroMetricDivider} />
-            <View style={styles.heroMetricItem}>
-              <Text style={styles.heroMetricLabel}>DISTANCE</Text>
-              <Text style={styles.heroMetricValue}>{distanceKm} km</Text>
+            <View style={styles.kpiDivider} />
+            <View style={styles.kpiCell}>
+              <Text style={styles.kpiLabel}>Distance</Text>
+              <Text style={styles.kpiValue}>{distanceKm} km</Text>
             </View>
           </View>
         </View>
 
-        {/* Update Notification Callout Banner (Links to Modification Screen) */}
-        {order.has_modification && (
-          <TouchableOpacity
-            style={styles.amberUpdateBanner}
-            onPress={() =>
-              router.push(`/orders/${order.booking_id}/modification`)
-            }
-            activeOpacity={0.85}
-          >
-            <View style={styles.amberLeftRow}>
-              <View style={styles.amberInfoCircle}>
-                <Ionicons
-                  name="information"
-                  size={16}
-                  color={Colors.amberDark}
-                />
-              </View>
+        <View style={styles.cardsBody}>
+          {/* Modification Callout Banner */}
+          {order.has_modification && (
+            <TouchableOpacity
+              style={styles.modBanner}
+              onPress={() =>
+                router.push(`/orders/${order.booking_id}/modification`)
+              }
+              activeOpacity={0.85}
+            >
+              <Ionicons
+                name="information-circle"
+                size={20}
+                color={Colors.warning}
+              />
               <View style={{ flex: 1 }}>
-                <Text style={styles.amberBannerTitle}>
+                <Text style={styles.modBannerTitle}>
                   Order details have been updated
                 </Text>
-                <Text style={styles.amberBannerSub}>
-                  Inventory, floor access or slot changed prior to dispatch
+                <Text style={styles.modBannerSub}>
+                  Tap to view inventory, location or schedule changes
                 </Text>
               </View>
-            </View>
-
-            <View style={styles.viewDetailsPill}>
-              <Text style={styles.viewDetailsText}>View details</Text>
               <Ionicons
                 name="arrow-forward"
-                size={14}
-                color={Colors.royalBlue}
+                size={16}
+                color={Colors.onWarningContainer}
               />
-            </View>
-          </TouchableOpacity>
-        )}
+            </TouchableOpacity>
+          )}
 
-        {/* ============================================================ */}
-        {/* 1. CUSTOMER INFORMATION CARD                                 */}
-        {/* ============================================================ */}
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <View style={styles.cardIconCircle}>
-              <Ionicons name="person" size={14} color={Colors.royalBlue} />
-            </View>
-            <Text style={styles.cardHeaderTitle}>Customer Information</Text>
-          </View>
-
-          <View style={styles.customerProfileRow}>
-            <View style={styles.customerAvatar}>
-              <Text style={styles.customerAvatarText}>
-                {getInitials(order.customer_name)}
-              </Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.customerNameText}>
-                {order.customer_name || 'Customer'}
-              </Text>
-              <TouchableOpacity
-                style={styles.customerSubRow}
-                disabled={!(order.customer_mobile || order.customer_phone)}
-                onPress={() => {
-                  const phone = order.customer_mobile || order.customer_phone;
-                  if (phone) Linking.openURL(`tel:${phone}`);
-                }}
-              >
-                <Ionicons
-                  name="call-outline"
-                  size={13}
-                  color={Colors.royalBlue}
-                />
-                <Text style={styles.customerPhoneText}>
-                  {order.customer_mobile ||
-                    order.customer_phone ||
-                    'Not provided'}
-                </Text>
-              </TouchableOpacity>
-            </View>
-            {!!order.customer_id && (
-              <View style={styles.idBadge}>
-                <Text style={styles.idBadgeText}>{order.customer_id}</Text>
-              </View>
-            )}
-          </View>
-
-          <View style={styles.supervisorBar}>
-            <Text style={styles.supervisorLabel}>Supervisor</Text>
-            <Text style={styles.supervisorVal}>
-              {order.supervisor_name || 'Unassigned'}
-            </Text>
-          </View>
-        </View>
-
-        {/* ============================================================ */}
-        {/* 2. VISUAL ROUTE TIMELINE (PICKUP -> DROP)                    */}
-        {/* ============================================================ */}
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <View style={styles.cardIconCircle}>
-              <Ionicons name="navigate" size={14} color={Colors.royalBlue} />
-            </View>
-            <Text style={styles.cardHeaderTitle}>Pickup & Drop Route</Text>
-          </View>
-
-          <View style={styles.timelineWrap}>
-            {/* Pickup Node */}
-            <View style={styles.timelineRow}>
-              <View style={styles.timelineRail}>
-                <View style={styles.pickupNodeOuter}>
-                  <View style={styles.pickupNodeInner} />
-                </View>
-                <View style={styles.timelineLine} />
-              </View>
-
-              <View style={styles.timelineContent}>
-                <Text style={styles.locationTag}>PICKUP LOCATION</Text>
-                <Text style={styles.locationAddress}>
-                  {order.pickup_address || 'Not provided'}
-                </Text>
-                <View style={styles.metaPillRow}>
-                  <View style={styles.metaPill}>
-                    <MaterialCommunityIcons
-                      name="elevator-passenger-outline"
-                      size={12}
-                      color={Colors.textSecondary}
-                    />
-                    <Text style={styles.metaPillText}>
-                      Lift: {pickupMeta.lift}
-                    </Text>
-                  </View>
-                  <View style={styles.metaPill}>
-                    <MaterialCommunityIcons
-                      name="stairs"
-                      size={12}
-                      color={Colors.textSecondary}
-                    />
-                    <Text style={styles.metaPillText}>
-                      Floor: {pickupMeta.floor}
-                    </Text>
-                  </View>
-                  <View style={styles.metaPill}>
-                    <Ionicons
-                      name="car-outline"
-                      size={12}
-                      color={Colors.textSecondary}
-                    />
-                    <Text style={styles.metaPillText}>
-                      {pickupMeta.parking}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-            </View>
-
-            {/* Drop Node */}
-            <View style={styles.timelineRow}>
-              <View style={styles.timelineRail}>
-                <View style={styles.dropNodeOuter}>
-                  <View style={styles.dropNodeInner} />
-                </View>
-              </View>
-
-              <View style={[styles.timelineContent, { paddingBottom: 0 }]}>
-                <Text style={styles.locationTag}>DROP LOCATION</Text>
-                <Text style={styles.locationAddress}>
-                  {order.drop_address || 'Not provided'}
-                </Text>
-                <View style={styles.metaPillRow}>
-                  <View style={styles.metaPill}>
-                    <MaterialCommunityIcons
-                      name="elevator-passenger-outline"
-                      size={12}
-                      color={Colors.textSecondary}
-                    />
-                    <Text style={styles.metaPillText}>
-                      Lift: {dropMeta.lift}
-                    </Text>
-                  </View>
-                  <View style={styles.metaPill}>
-                    <MaterialCommunityIcons
-                      name="stairs"
-                      size={12}
-                      color={Colors.textSecondary}
-                    />
-                    <Text style={styles.metaPillText}>
-                      Floor: {dropMeta.floor}
-                    </Text>
-                  </View>
-                  <View style={styles.metaPill}>
-                    <Ionicons
-                      name="car-outline"
-                      size={12}
-                      color={Colors.textSecondary}
-                    />
-                    <Text style={styles.metaPillText}>{dropMeta.parking}</Text>
-                  </View>
-                </View>
-              </View>
-            </View>
-          </View>
-        </View>
-
-        {/* ============================================================ */}
-        {/* 3A. LOADING & UNLOADING CONTACTS (TRANSPORTATION)            */}
-        {/* ============================================================ */}
-        {isTransport && hasLoadingContacts && (
+          {/* Customer Information Card */}
           <View style={styles.card}>
-            <View style={styles.cardHeader}>
-              <View style={styles.cardIconCircle}>
-                <Ionicons name="people" size={14} color={Colors.royalBlue} />
-              </View>
-              <Text style={styles.cardHeaderTitle}>
-                Loading & Unloading Contacts
-              </Text>
-            </View>
-
-            {(order.loading_contact?.name || order.loading_contact?.mobile) && (
-              <View
-                style={[
-                  styles.infoRow,
-                  !(
-                    order.unloading_contact?.name ||
-                    order.unloading_contact?.mobile
-                  ) && { borderBottomWidth: 0 },
-                ]}
-              >
-                <Text style={styles.infoLabel}>Loading Contact</Text>
-                <Text style={styles.infoValue}>
-                  {[order.loading_contact?.name, order.loading_contact?.mobile]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Text>
-              </View>
-            )}
-
-            {(order.unloading_contact?.name ||
-              order.unloading_contact?.mobile) && (
-              <View style={[styles.infoRow, { borderBottomWidth: 0 }]}>
-                <Text style={styles.infoLabel}>Unloading Contact</Text>
-                <Text style={styles.infoValue}>
-                  {[
-                    order.unloading_contact?.name,
-                    order.unloading_contact?.mobile,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Text>
-              </View>
-            )}
-          </View>
-        )}
-
-        {/* ============================================================ */}
-        {/* 3B. INVENTORY PDF & ITEMS (SYNCED WITH ADMIN-APP)            */}
-        {/* ============================================================ */}
-        {(!isTransport ||
-          inventoryList.length > 0 ||
-          Boolean(order.inventory_pdf_url) ||
-          Boolean(order.survey_file_name)) && (
-          <View style={styles.card}>
-            <View style={styles.rowBetween}>
-              <View style={styles.cardHeader}>
-                <View style={styles.cardIconCircle}>
-                  <MaterialCommunityIcons
-                    name="file-pdf-box"
-                    size={15}
-                    color={Colors.royalBlue}
-                  />
-                </View>
-                <Text style={styles.cardHeaderTitle}>Inventory List</Text>
-              </View>
-              {(order.total_volume_cft || 0) > 0 && (
-                <View style={styles.cftPill}>
-                  <Text style={styles.cftPillText}>
-                    {order.total_volume_cft} CFT
+            <Text style={styles.cardTitle}>Customer Information</Text>
+            <View style={styles.customerRow}>
+              <View style={styles.customerLeft}>
+                <View style={styles.customerAvatar}>
+                  <Text style={styles.customerAvatarText}>
+                    {getInitials(order.customer_name)}
                   </Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.customerName} numberOfLines={1}>
+                    {order.customer_name || 'Customer'}
+                  </Text>
+                  <Text style={styles.supervisorSub} numberOfLines={1}>
+                    Supervisor: {order.supervisor_name || 'Unassigned'}
+                  </Text>
+                </View>
+              </View>
+
+              {Boolean(order.customer_mobile || order.customer_phone) && (
+                <TouchableOpacity
+                  style={styles.callPillBtn}
+                  onPress={() => {
+                    const phone = order.customer_mobile || order.customer_phone;
+                    if (phone) Linking.openURL(`tel:${phone}`);
+                  }}
+                  activeOpacity={0.85}
+                >
+                  <Ionicons
+                    name="call"
+                    size={15}
+                    color={Colors.onSuccessContainer}
+                  />
+                  <Text style={styles.callPillText}>Call</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
+
+          {/* Visual Pickup & Drop Route Timeline */}
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Pickup & Drop Route</Text>
+
+            <View style={styles.timelineWrap}>
+              {/* Pickup Node */}
+              <View style={styles.timelineRow}>
+                <View style={styles.timelineRail}>
+                  <View style={styles.pickupDot} />
+                  <View style={styles.timelineConnector} />
+                </View>
+                <View style={styles.timelineContent}>
+                  <Text style={[styles.nodeTag, { color: Colors.success }]}>
+                    PICKUP LOCATION
+                  </Text>
+                  <Text style={styles.nodeAddress}>
+                    {order.pickup_address || 'Not provided'}
+                  </Text>
+                  <View style={styles.accessChipsRow}>
+                    <View style={styles.accessChip}>
+                      <Text style={styles.accessChipText}>
+                        Floor: {pickupMeta.floor}
+                      </Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.accessChip,
+                        pickupMeta.lift === 'Yes'
+                          ? styles.accessChipGreen
+                          : styles.accessChipRed,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.accessChipText,
+                          pickupMeta.lift === 'Yes'
+                            ? { color: Colors.onSuccessContainer }
+                            : { color: Colors.onDangerContainer },
+                        ]}
+                      >
+                        Lift: {pickupMeta.lift}
+                      </Text>
+                    </View>
+                    <View style={styles.accessChip}>
+                      <Text style={styles.accessChipText}>
+                        Parking: {pickupMeta.parking}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              </View>
+
+              {/* Drop Node */}
+              <View style={styles.timelineRow}>
+                <View style={styles.timelineRail}>
+                  <View style={styles.dropDot} />
+                </View>
+                <View style={[styles.timelineContent, { paddingBottom: 0 }]}>
+                  <Text style={[styles.nodeTag, { color: Colors.danger }]}>
+                    DROP LOCATION
+                  </Text>
+                  <Text style={styles.nodeAddress}>
+                    {order.drop_address || 'Not provided'}
+                  </Text>
+                  <View style={styles.accessChipsRow}>
+                    <View style={styles.accessChip}>
+                      <Text style={styles.accessChipText}>
+                        Floor: {dropMeta.floor}
+                      </Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.accessChip,
+                        dropMeta.lift === 'Yes'
+                          ? styles.accessChipGreen
+                          : styles.accessChipRed,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.accessChipText,
+                          dropMeta.lift === 'Yes'
+                            ? { color: Colors.onSuccessContainer }
+                            : { color: Colors.onDangerContainer },
+                        ]}
+                      >
+                        Lift: {dropMeta.lift}
+                      </Text>
+                    </View>
+                    <View style={styles.accessChip}>
+                      <Text style={styles.accessChipText}>
+                        Parking: {dropMeta.parking}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          {/* Loading & Unloading Contacts (Transportation) */}
+          {isTransport && hasLoadingContacts && (
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Loading & Unloading Contacts</Text>
+              {(order.loading_contact?.name ||
+                order.loading_contact?.mobile) && (
+                <View style={styles.contactBox}>
+                  <View>
+                    <Text style={styles.contactRole}>Loading Point Contact</Text>
+                    <Text style={styles.contactName}>
+                      {order.loading_contact?.name || 'Contact'}
+                    </Text>
+                  </View>
+                  {Boolean(order.loading_contact?.mobile) && (
+                    <TouchableOpacity
+                      onPress={() =>
+                        Linking.openURL(`tel:${order.loading_contact!.mobile}`)
+                      }
+                    >
+                      <Text style={styles.contactPhone}>
+                        {order.loading_contact?.mobile}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              )}
+
+              {(order.unloading_contact?.name ||
+                order.unloading_contact?.mobile) && (
+                <View style={styles.contactBox}>
+                  <View>
+                    <Text style={styles.contactRole}>
+                      Unloading Point Contact
+                    </Text>
+                    <Text style={styles.contactName}>
+                      {order.unloading_contact?.name || 'Contact'}
+                    </Text>
+                  </View>
+                  {Boolean(order.unloading_contact?.mobile) && (
+                    <TouchableOpacity
+                      onPress={() =>
+                        Linking.openURL(`tel:${order.unloading_contact!.mobile}`)
+                      }
+                    >
+                      <Text style={styles.contactPhone}>
+                        {order.unloading_contact?.mobile}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
               )}
             </View>
+          )}
 
-            {(Boolean(order.inventory_pdf_url) ||
-              Boolean(order.survey_file_name)) && (
-              <View style={styles.inventoryPdfCard}>
-                <View style={styles.inventoryPdfIconBox}>
-                  <MaterialCommunityIcons
-                    name="file-pdf-box"
-                    size={24}
-                    color="#DC2626"
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.inventoryPdfName} numberOfLines={2}>
-                    {order.survey_file_name || 'Inventory_List.pdf'}
-                  </Text>
-                  <Text style={styles.inventoryPdfMeta}>
-                    {order.inventory_pdf_size
-                      ? `${formatFileSize(order.inventory_pdf_size)} · `
-                      : ''}
-                    {order.inventory_pdf_url
-                      ? 'Stored in Google Drive'
-                      : 'Drive link unavailable'}
-                  </Text>
-                </View>
-                {Boolean(order.inventory_pdf_url) && (
-                  <TouchableOpacity
-                    style={styles.viewPdfBtn}
-                    onPress={async () => {
-                      try {
-                        await Linking.openURL(order.inventory_pdf_url!);
-                      } catch {
-                        Alert.alert(
-                          'Cannot Open PDF',
-                          'Unable to open the Google Drive PDF link.'
-                        );
-                      }
-                    }}
-                    activeOpacity={0.85}
-                  >
-                    <Ionicons
-                      name="eye-outline"
-                      size={14}
-                      color={Colors.white}
-                    />
-                    <Text style={styles.viewPdfBtnText}>View PDF</Text>
-                  </TouchableOpacity>
+          {/* Inventory & Survey PDF Card */}
+          {(!isTransport ||
+            inventoryList.length > 0 ||
+            Boolean(order.inventory_pdf_url) ||
+            Boolean(order.survey_file_name)) && (
+            <View style={styles.card}>
+              <View style={styles.rowBetween}>
+                <Text style={styles.cardTitle}>Inventory & Survey PDF</Text>
+                {(order.total_volume_cft || 0) > 0 && (
+                  <View style={styles.cftPill}>
+                    <Text style={styles.cftPillText}>
+                      {order.total_volume_cft} CFT Total
+                    </Text>
+                  </View>
                 )}
               </View>
-            )}
 
-            {inventoryList.length === 0 &&
-            !order.inventory_pdf_url &&
-            !order.survey_file_name ? (
-              <Text style={styles.emptyNote}>
-                No inventory PDF or items listed.
-              </Text>
-            ) : (
-              inventoryList.map((item, idx) => (
-                <View
-                  key={`${item.item_id || item.material}-${idx}`}
-                  style={[
-                    styles.infoRow,
-                    idx === inventoryList.length - 1 && {
-                      borderBottomWidth: 0,
-                    },
-                  ]}
-                >
-                  <Text style={styles.infoValueLeft}>{item.material}</Text>
-                  <View style={styles.qtyChip}>
-                    <Text style={styles.qtyBadgeText}>{item.quantity}</Text>
+              {(Boolean(order.inventory_pdf_url) ||
+                Boolean(order.survey_file_name)) && (
+                <View style={styles.pdfBox}>
+                  <View style={styles.pdfLeft}>
+                    <MaterialCommunityIcons
+                      name="file-pdf-box"
+                      size={26}
+                      color={Colors.coralRed}
+                    />
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.pdfName} numberOfLines={1}>
+                        {order.survey_file_name || 'Inventory_List.pdf'}
+                      </Text>
+                      <Text style={styles.pdfMeta}>
+                        {order.inventory_pdf_size
+                          ? `${formatFileSize(order.inventory_pdf_size)} · `
+                          : ''}
+                        {order.inventory_pdf_url
+                          ? 'Verified Survey'
+                          : 'Drive link unavailable'}
+                      </Text>
+                    </View>
                   </View>
+                  {Boolean(order.inventory_pdf_url) && (
+                    <TouchableOpacity
+                      style={styles.viewPdfBtn}
+                      onPress={async () => {
+                        try {
+                          await Linking.openURL(order.inventory_pdf_url!);
+                        } catch {
+                          Alert.alert(
+                            'Cannot Open PDF',
+                            'Unable to open the Google Drive PDF link.'
+                          );
+                        }
+                      }}
+                      activeOpacity={0.85}
+                    >
+                      <Text style={styles.viewPdfBtnText}>View PDF</Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
-              ))
-            )}
-          </View>
-        )}
+              )}
 
-        {/* ============================================================ */}
-        {/* 4. SCHEDULE, VEHICLE/PACKING & FARE BREAKDOWN                */}
-        {/* ============================================================ */}
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <View style={styles.cardIconCircle}>
-              <Ionicons name="calendar" size={14} color={Colors.royalBlue} />
+              {inventoryList.length === 0 &&
+              !order.inventory_pdf_url &&
+              !order.survey_file_name ? (
+                <Text style={styles.emptyNote}>
+                  No inventory PDF or items listed.
+                </Text>
+              ) : (
+                <View style={styles.inventoryGrid}>
+                  {inventoryList.map((item, idx) => (
+                    <View
+                      key={`${item.item_id || item.material}-${idx}`}
+                      style={styles.inventoryChipBox}
+                    >
+                      <Text style={styles.inventoryItemName} numberOfLines={1}>
+                        {item.material}
+                      </Text>
+                      <Text style={styles.inventoryItemQty}>
+                        {item.quantity}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              )}
             </View>
-            <Text style={styles.cardHeaderTitle}>
+          )}
+
+          {/* Schedule, Vehicle & Fare Card */}
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>
               {isTransport
                 ? 'Schedule, Vehicle & Fare'
                 : 'Schedule, Packing & Charges'}
             </Text>
-          </View>
 
-          {!isTransport && !!order.package_name && (
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Package</Text>
-              <Text style={styles.infoValue}>{order.package_name}</Text>
-            </View>
-          )}
-
-          {!isTransport &&
-            !!order.service_category &&
-            order.service_category !== 'Default' && (
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Service Category</Text>
-                <Text style={styles.infoValue}>{order.service_category}</Text>
+            <View style={styles.specTwoCol}>
+              <View style={styles.specCol}>
+                <Text style={styles.specLabel}>
+                  {isTransport ? 'Trip Date & Time' : 'Shifting Date & Time'}
+                </Text>
+                <Text style={styles.specValue}>
+                  {order.trip_datetime || order.shifting_date || 'TBD'}
+                </Text>
               </View>
-            )}
-
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>
-              {isTransport
-                ? 'Transportation Date & Time'
-                : 'Shifting Date & Time'}
-            </Text>
-            <Text style={styles.infoValue}>
-              {order.trip_datetime || order.shifting_date || 'TBD'}
-            </Text>
-          </View>
-
-          {!!order.delivery_date && (
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Delivery Date</Text>
-              <Text style={styles.infoValue}>{order.delivery_date}</Text>
+              <View style={styles.specCol}>
+                <Text style={styles.specLabel}>
+                  {isTransport ? 'Vehicle Spec' : 'Packing Type'}
+                </Text>
+                <Text style={styles.specValue}>
+                  {isTransport
+                    ? order.vehicle_type || '14 Ft Truck'
+                    : packingTypeLabel}
+                </Text>
+              </View>
             </View>
-          )}
 
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>
-              {isTransport ? 'Vehicle Selected' : 'Packing Type'}
-            </Text>
-            <View style={styles.packingBadge}>
-              <Text style={styles.packingBadgeText}>
-                {isTransport
-                  ? order.vehicle_type || '14 Ft Truck'
-                  : packingTypeLabel}
-              </Text>
-            </View>
-          </View>
-
-          {isTransport && !!order.vehicle_number && (
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Vehicle Number</Text>
-              <Text style={styles.infoValue}>{order.vehicle_number}</Text>
-            </View>
-          )}
-
-          {!isTransport && !!order.vehicle_type && (
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Vehicle Type</Text>
-              <Text style={styles.infoValue}>{order.vehicle_type}</Text>
-            </View>
-          )}
-
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Distance</Text>
-            <Text style={styles.infoValue}>{distanceKm} km</Text>
-          </View>
-
-          {isTransport && ratePerKm > 0 && (
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Rate per Km</Text>
-              <Text style={styles.infoValue}>₹{ratePerKm}/km</Text>
-            </View>
-          )}
-
-          {addonServices.length > 0 && (
-            <View style={{ paddingVertical: 10 }}>
-              <Text style={styles.subFieldLabel}>ADDONS</Text>
-              <View style={styles.chipWrap}>
+            {addonServices.length > 0 && (
+              <View style={styles.addonsWrap}>
                 {addonServices.map((addon, idx) => (
-                  <View key={`${addon}-${idx}`} style={styles.packingBadge}>
-                    <Text style={styles.packingBadgeText}>{addon}</Text>
+                  <View key={`${addon}-${idx}`} style={styles.addonChip}>
+                    <Text style={styles.addonChipText}>{addon}</Text>
                   </View>
                 ))}
               </View>
-            </View>
-          )}
+            )}
 
-          {!isTransport && packingCharges > 0 && (
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Packing Charges</Text>
-              <Text style={styles.infoValue}>
-                ₹{packingCharges.toLocaleString('en-IN')}
-              </Text>
-            </View>
-          )}
-
-          {!isTransport && materialCharges > 0 && (
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Material Charges</Text>
-              <Text style={styles.infoValue}>
-                ₹{materialCharges.toLocaleString('en-IN')}
-              </Text>
-            </View>
-          )}
-
-          {addonCharges > 0 && (
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Add-on Charges</Text>
-              <Text style={styles.infoValue}>
-                ₹{addonCharges.toLocaleString('en-IN')}
-              </Text>
-            </View>
-          )}
-
-          {!isTransport && transportCharges > 0 && (
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Transportation Charges</Text>
-              <Text style={styles.infoValue}>
-                ₹{transportCharges.toLocaleString('en-IN')}
-              </Text>
-            </View>
-          )}
-
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Amount To Be Collected</Text>
-            <Text style={styles.infoValue}>
-              ₹{Number(order.amount_to_collect || 0).toLocaleString('en-IN')}
-            </Text>
-          </View>
-
-          <View style={styles.totalChargeBox}>
-            <View>
-              <Text style={styles.totalChargeLabel}>
-                {isTransport ? 'Total Partner Payout' : 'Final Partner Payout'}
-              </Text>
-              {isTransport && distanceKm > 0 && ratePerKm > 0 && (
-                <Text style={styles.totalChargeFormula}>
-                  {distanceKm} km × ₹{ratePerKm}/km
-                </Text>
+            <View style={styles.fareRows}>
+              {!isTransport && !!order.package_name && (
+                <View style={styles.fareRow}>
+                  <Text style={styles.fareLabel}>Package</Text>
+                  <Text style={styles.fareVal}>{order.package_name}</Text>
+                </View>
               )}
-            </View>
-            <Text style={styles.totalChargeAmount}>
-              ₹{heroPrimaryAmount.toLocaleString('en-IN')}
-            </Text>
-          </View>
-        </View>
-
-        {/* Additional Instructions */}
-        {!!order.additional_instructions && (
-          <View style={styles.card}>
-            <View style={styles.cardHeader}>
-              <View style={styles.cardIconCircle}>
-                <Ionicons
-                  name="document-text"
-                  size={14}
-                  color={Colors.royalBlue}
-                />
+              {isTransport && !!order.vehicle_number && (
+                <View style={styles.fareRow}>
+                  <Text style={styles.fareLabel}>Vehicle Number</Text>
+                  <Text style={styles.fareVal}>{order.vehicle_number}</Text>
+                </View>
+              )}
+              {isTransport && ratePerKm > 0 && (
+                <View style={styles.fareRow}>
+                  <Text style={styles.fareLabel}>
+                    Base Freight ({distanceKm} km × ₹{ratePerKm})
+                  </Text>
+                  <Text style={styles.fareVal}>
+                    ₹{transportCharges.toLocaleString('en-IN')}
+                  </Text>
+                </View>
+              )}
+              {!isTransport && packingCharges > 0 && (
+                <View style={styles.fareRow}>
+                  <Text style={styles.fareLabel}>Packing Charges</Text>
+                  <Text style={styles.fareVal}>
+                    ₹{packingCharges.toLocaleString('en-IN')}
+                  </Text>
+                </View>
+              )}
+              {!isTransport && materialCharges > 0 && (
+                <View style={styles.fareRow}>
+                  <Text style={styles.fareLabel}>Material Charges</Text>
+                  <Text style={styles.fareVal}>
+                    ₹{materialCharges.toLocaleString('en-IN')}
+                  </Text>
+                </View>
+              )}
+              {addonCharges > 0 && (
+                <View style={styles.fareRow}>
+                  <Text style={styles.fareLabel}>Add-on Charges</Text>
+                  <Text style={styles.fareVal}>
+                    ₹{addonCharges.toLocaleString('en-IN')}
+                  </Text>
+                </View>
+              )}
+              <View style={styles.fareRow}>
+                <Text style={styles.fareLabel}>Customer Collectible</Text>
+                <Text style={styles.fareVal}>
+                  ₹{Number(order.amount_to_collect || 0).toLocaleString('en-IN')}
+                </Text>
               </View>
-              <Text style={styles.cardHeaderTitle}>Additional Instructions</Text>
             </View>
-            <Text style={styles.instructionsText}>
-              {order.additional_instructions}
-            </Text>
-          </View>
-        )}
 
-        {/* Cancellation / Rejection Reason */}
-        {!!(order.cancellation_reason || order.rejection_reason) && (
-          <View style={[styles.card, styles.reasonCard]}>
-            <View style={styles.cardHeader}>
-              <View
-                style={[
-                  styles.cardIconCircle,
-                  { backgroundColor: Colors.roseLight },
-                ]}
-              >
-                <Ionicons
-                  name="alert-circle"
-                  size={14}
-                  color={Colors.roseDark}
-                />
-              </View>
-              <Text style={[styles.cardHeaderTitle, { color: Colors.roseDark }]}>
+            <View style={styles.finalPayoutBox}>
+              <Text style={styles.finalPayoutLabel}>Final Partner Payout</Text>
+              <Text style={styles.finalPayoutVal}>
+                ₹{heroPrimaryAmount.toLocaleString('en-IN')}
+              </Text>
+            </View>
+          </View>
+
+          {/* Additional Instructions */}
+          {!!order.additional_instructions && (
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Additional Instructions</Text>
+              <Text style={styles.instructionsText}>
+                {order.additional_instructions}
+              </Text>
+            </View>
+          )}
+
+          {/* Cancellation / Rejection Reason */}
+          {!!(order.cancellation_reason || order.rejection_reason) && (
+            <View style={[styles.card, styles.reasonAlertCard]}>
+              <Text style={[styles.cardTitle, { color: Colors.danger }]}>
                 {order.cancellation_reason
                   ? 'Cancellation Reason'
                   : 'Rejection Reason'}
               </Text>
-            </View>
-            <Text style={styles.instructionsText}>
-              {order.cancellation_reason || order.rejection_reason}
-            </Text>
-          </View>
-        )}
-
-        {/* ============================================================ */}
-        {/* ACCEPT / REJECT WORKFLOW (PRESERVED AS-IS)                   */}
-        {/* ============================================================ */}
-        {canAcceptOrReject && (
-          <View style={styles.actionButtonsRow}>
-            <TouchableOpacity
-              style={styles.rejectOrderBtn}
-              onPress={() => {
-                setSelectedReason('Vehicle Unavailable');
-                setCustomReason('');
-                setShowRejectModal(true);
-              }}
-              activeOpacity={0.85}
-            >
-              <Ionicons
-                name="close-circle-outline"
-                size={18}
-                color={Colors.roseDark}
-              />
-              <Text style={styles.rejectOrderBtnText}>Reject</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.acceptOrderBtn}
-              onPress={handleAccept}
-              disabled={accepting}
-              activeOpacity={0.85}
-            >
-              <Ionicons
-                name="checkmark-done-circle"
-                size={18}
-                color={Colors.electricLimeText}
-              />
-              <Text style={styles.acceptOrderBtnText}>
-                {accepting ? 'Accepting...' : 'Accept Order'}
+              <Text style={styles.instructionsText}>
+                {order.cancellation_reason || order.rejection_reason}
               </Text>
-            </TouchableOpacity>
-          </View>
-        )}
+            </View>
+          )}
+        </View>
       </ScrollView>
 
-      {/* Reject Order with Reason Modal */}
+      {/* Sticky Bottom Action Bar (Accept / Reject) */}
+      {canAcceptOrReject && (
+        <View style={styles.stickyFooter}>
+          <TouchableOpacity
+            style={styles.rejectBtn}
+            onPress={() => {
+              setSelectedReason('Vehicle Unavailable');
+              setCustomReason('');
+              setShowRejectModal(true);
+            }}
+            activeOpacity={0.85}
+          >
+            <Text style={styles.rejectBtnText}>Reject</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.acceptBtn}
+            onPress={handleAccept}
+            disabled={accepting}
+            activeOpacity={0.85}
+          >
+            <Ionicons
+              name="checkmark-circle"
+              size={18}
+              color={Colors.onSuccess}
+            />
+            <Text style={styles.acceptBtnText}>
+              {accepting ? 'Accepting...' : 'Accept Order'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* Reject Reason Bottom-Sheet Modal */}
       <Modal
         visible={showRejectModal}
         transparent
-        animationType="fade"
+        animationType="slide"
         onRequestClose={() => setShowRejectModal(false)}
       >
         <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Reject Order</Text>
-            <Text style={styles.modalSubtitle}>
-              Select a reason for rejecting{' '}
-              <Text style={{ fontWeight: '800', color: Colors.textPrimary }}>
-                {order.booking_id}
-              </Text>
-            </Text>
+          <View style={styles.modalSheet}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Reject Order?</Text>
+              <TouchableOpacity
+                style={styles.modalCloseBtn}
+                onPress={() => setShowRejectModal(false)}
+              >
+                <Ionicons name="close" size={18} color={Colors.onSurface} />
+              </TouchableOpacity>
+            </View>
 
             <View style={styles.reasonChipsWrap}>
               {REJECT_REASONS.map(reason => {
@@ -973,29 +778,21 @@ export default function OrderDetailsScreen() {
               style={styles.reasonInput}
               value={customReason}
               onChangeText={setCustomReason}
-              placeholder="Additional notes (optional)..."
-              placeholderTextColor={Colors.textMuted}
+              placeholder="Optional notes for Admin dispatch..."
+              placeholderTextColor={Colors.onSurfaceMuted}
               multiline
             />
 
-            <View style={styles.modalActionsRow}>
-              <TouchableOpacity
-                style={styles.modalCancelBtn}
-                onPress={() => setShowRejectModal(false)}
-                disabled={rejecting}
-              >
-                <Text style={styles.modalCancelText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.modalConfirmRejectBtn}
-                onPress={handleConfirmReject}
-                disabled={rejecting}
-              >
-                <Text style={styles.modalConfirmRejectText}>
-                  {rejecting ? 'Rejecting...' : 'Confirm Reject'}
-                </Text>
-              </TouchableOpacity>
-            </View>
+            <TouchableOpacity
+              style={styles.confirmRejectBtn}
+              onPress={handleConfirmReject}
+              disabled={rejecting}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.confirmRejectText}>
+                {rejecting ? 'Rejecting...' : 'Confirm Rejection'}
+              </Text>
+            </TouchableOpacity>
           </View>
         </View>
       </Modal>
@@ -1006,12 +803,10 @@ export default function OrderDetailsScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.canvas,
   },
   scrollContent: {
-    padding: 16,
-    paddingBottom: 40,
-    gap: 14,
+    paddingBottom: 32,
   },
   notFoundBox: {
     flex: 1,
@@ -1020,273 +815,208 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   notFoundImage: {
-    width: 140,
-    height: 110,
-    borderRadius: 18,
-    marginBottom: 14,
+    width: 120,
+    height: 96,
+    borderRadius: 12,
+    marginBottom: 12,
   },
   notFoundTitle: {
     fontSize: 18,
-    fontWeight: '900',
-    color: Colors.textPrimary,
+    fontWeight: '700',
+    color: Colors.onSurface,
   },
   notFoundSub: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: Colors.onSurfaceMuted,
     marginTop: 6,
     textAlign: 'center',
   },
   heroCard: {
-    backgroundColor: Colors.royalBlue,
-    borderRadius: 24,
-    padding: 18,
-    ...Shadows.elevated,
+    backgroundColor: Colors.darkSurface,
+    paddingHorizontal: 16,
+    paddingBottom: 20,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+    gap: 14,
   },
   heroTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
-  },
-  heroLeft: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  heroServiceThumb: {
-    width: 52,
-    height: 52,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
-  },
-  copyIdRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
     flexWrap: 'wrap',
+    gap: 8,
   },
-  heroBookingId: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: Colors.white,
-    letterSpacing: -0.2,
-  },
-  copyPill: {
+  copyBookingBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-  },
-  copyPillText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#E2E8F0',
-  },
-  heroServiceName: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#CBD5E1',
-    marginTop: 3,
-  },
-  heroStatusPill: {
-    paddingHorizontal: 11,
-    paddingVertical: 5,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  heroStatusText: {
-    fontSize: 11,
-    fontWeight: '900',
-  },
-  heroMetricsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(4, 30, 102, 0.65)',
-    borderRadius: 16,
-    paddingVertical: 12,
-    paddingHorizontal: 10,
-    marginTop: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
-  },
-  heroMetricItem: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  heroMetricDivider: {
-    width: 1,
-    height: 28,
-    backgroundColor: 'rgba(255, 255, 255, 0.16)',
-  },
-  heroMetricLabel: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: '#93C5FD',
-    letterSpacing: 0.7,
-  },
-  heroMetricValue: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: Colors.white,
-    marginTop: 3,
-  },
-  amberUpdateBanner: {
-    backgroundColor: Colors.amberLight,
-    borderRadius: 16,
-    padding: 13,
-    borderWidth: 1,
-    borderColor: Colors.amberBorder,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-  },
-  amberLeftRow: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  amberInfoCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#FDE68A',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  amberBannerTitle: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: Colors.amberDark,
-  },
-  amberBannerSub: {
-    fontSize: 11,
-    color: '#92400E',
-    marginTop: 1,
-  },
-  viewDetailsPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: Colors.white,
-    paddingHorizontal: 10,
+    gap: 6,
+    backgroundColor: Colors.darkSurfaceElevated,
+    paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 999,
   },
-  viewDetailsText: {
+  monoBookingId: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: Colors.onDarkSurface,
+    fontVariant: ['tabular-nums'],
+  },
+  copiedText: {
     fontSize: 11,
-    fontWeight: '800',
-    color: Colors.royalBlue,
+    fontWeight: '600',
+    color: Colors.primary,
+  },
+  heroBadgeCluster: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  serviceTypePill: {
+    backgroundColor: Colors.darkSurfaceElevated,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  serviceTypeText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.onDarkSurfaceMuted,
+  },
+  heroStatusPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  heroStatusText: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  kpiStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.darkSurfaceElevated,
+    borderRadius: 16,
+    padding: 12,
+  },
+  kpiCell: {
+    flex: 1,
+    gap: 3,
+    paddingHorizontal: 6,
+  },
+  kpiDivider: {
+    width: 1,
+    height: 30,
+    backgroundColor: Colors.darkSurface,
+  },
+  kpiLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.onDarkSurfaceMuted,
+  },
+  kpiValue: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: Colors.onDarkSurface,
+    fontVariant: ['tabular-nums'],
+  },
+  cardsBody: {
+    padding: 16,
+    gap: 14,
+  },
+  modBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: Colors.warningContainer,
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: Colors.warningAccent,
+  },
+  modBannerTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: Colors.onWarningContainer,
+  },
+  modBannerSub: {
+    fontSize: 11,
+    color: Colors.warning,
+    marginTop: 2,
   },
   card: {
     backgroundColor: Colors.surface,
-    borderRadius: 20,
+    borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: Colors.border,
-    ...Shadows.card,
+    borderColor: Colors.outline,
+    gap: 12,
   },
-  reasonCard: {
-    borderColor: '#FECDD3',
-    backgroundColor: '#FFF5F6',
+  reasonAlertCard: {
+    backgroundColor: Colors.dangerContainer,
+    borderColor: Colors.coralRed,
+  },
+  cardTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: Colors.onSurface,
   },
   rowBetween: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 8,
+    gap: 8,
   },
-  cardHeader: {
+  customerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 12,
+    justifyContent: 'space-between',
+    gap: 12,
   },
-  cardIconCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 10,
-    backgroundColor: Colors.brandBlueLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cardHeaderTitle: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: Colors.textPrimary,
-  },
-  customerProfileRow: {
+  customerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    flex: 1,
   },
   customerAvatar: {
     width: 44,
     height: 44,
-    borderRadius: 15,
-    backgroundColor: Colors.royalBlue,
+    borderRadius: 22,
+    backgroundColor: Colors.darkSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   customerAvatarText: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: Colors.electricLime,
+    fontSize: 14,
+    fontWeight: '700',
+    color: Colors.primary,
   },
-  customerNameText: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: Colors.textPrimary,
+  customerName: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.onSurface,
   },
-  customerSubRow: {
+  supervisorSub: {
+    fontSize: 12,
+    color: Colors.onSurfaceMuted,
+    marginTop: 2,
+  },
+  callPillBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    marginTop: 3,
+    backgroundColor: Colors.successContainer,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
   },
-  customerPhoneText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.royalBlue,
-  },
-  idBadge: {
-    backgroundColor: Colors.surfaceMuted,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  idBadgeText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: Colors.textSecondary,
-  },
-  supervisorBar: {
-    marginTop: 12,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: Colors.borderSubtle,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  supervisorLabel: {
+  callPillText: {
     fontSize: 12,
     fontWeight: '600',
-    color: Colors.textMuted,
-  },
-  supervisorVal: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: Colors.textPrimary,
+    color: Colors.onSuccessContainer,
   },
   timelineWrap: {
-    paddingLeft: 2,
+    gap: 4,
   },
   timelineRow: {
     flexDirection: 'row',
@@ -1294,360 +1024,365 @@ const styles = StyleSheet.create({
   },
   timelineRail: {
     alignItems: 'center',
-    width: 18,
-  },
-  pickupNodeOuter: {
+    paddingTop: 4,
     width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: Colors.brandBlueLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: Colors.royalBlue,
   },
-  pickupNodeInner: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: Colors.royalBlue,
+  pickupDot: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: Colors.success,
   },
-  timelineLine: {
+  timelineConnector: {
     width: 2,
     flex: 1,
-    backgroundColor: Colors.border,
+    backgroundColor: Colors.outlineStrong,
     marginVertical: 4,
   },
-  dropNodeOuter: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: Colors.emeraldLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: Colors.emeraldDark,
-  },
-  dropNodeInner: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: Colors.emeraldDark,
+  dropDot: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: Colors.coralRed,
   },
   timelineContent: {
     flex: 1,
     paddingBottom: 16,
+    gap: 6,
   },
-  locationTag: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: Colors.textMuted,
-    letterSpacing: 0.7,
-    marginBottom: 3,
+  nodeTag: {
+    fontSize: 11,
+    fontWeight: '600',
+    letterSpacing: 0.3,
   },
-  locationAddress: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-    lineHeight: 19,
+  nodeAddress: {
+    fontSize: 14,
+    color: Colors.onSurface,
+    lineHeight: 20,
   },
-  metaPillRow: {
+  accessChipsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 6,
-    marginTop: 8,
   },
-  metaPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: Colors.surfaceMuted,
-    paddingHorizontal: 8,
+  accessChip: {
+    backgroundColor: Colors.surfaceSubtle,
+    paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 8,
   },
-  metaPillText: {
+  accessChipGreen: {
+    backgroundColor: Colors.successContainer,
+  },
+  accessChipRed: {
+    backgroundColor: Colors.dangerContainer,
+  },
+  accessChipText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: Colors.textSecondary,
+    fontWeight: '600',
+    color: Colors.onSurface,
+  },
+  contactBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: Colors.canvas,
+    padding: 12,
+    borderRadius: 12,
+  },
+  contactRole: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.onSurfaceMuted,
+  },
+  contactName: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.onSurface,
+    marginTop: 2,
+  },
+  contactPhone: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: Colors.onSurface,
+    textDecorationLine: 'underline',
+    fontVariant: ['tabular-nums'],
   },
   cftPill: {
-    backgroundColor: Colors.brandBlueLight,
+    backgroundColor: Colors.darkSurface,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
   },
   cftPillText: {
     fontSize: 11,
-    fontWeight: '900',
-    color: Colors.royalBlue,
+    fontWeight: '600',
+    color: Colors.primary,
+    fontVariant: ['tabular-nums'],
   },
-  inventoryPdfCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    backgroundColor: Colors.surfaceMuted,
-    padding: 12,
-    borderRadius: 14,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  inventoryPdfIconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: '#FEE2E2',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  inventoryPdfName: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: Colors.textPrimary,
-  },
-  inventoryPdfMeta: {
-    fontSize: 11,
-    color: Colors.textMuted,
-    marginTop: 2,
-  },
-  viewPdfBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: Colors.royalBlue,
-    paddingHorizontal: 11,
-    paddingVertical: 8,
-    borderRadius: 10,
-  },
-  viewPdfBtnText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: Colors.white,
-  },
-  emptyNote: {
-    fontSize: 12,
-    color: Colors.textMuted,
-    fontStyle: 'italic',
-  },
-  infoRow: {
+  pdfBox: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.borderSubtle,
-    gap: 12,
+    gap: 10,
+    backgroundColor: Colors.canvas,
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.outline,
   },
-  infoLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: Colors.textSecondary,
-  },
-  infoValue: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: Colors.textPrimary,
-    textAlign: 'right',
-    flexShrink: 1,
-  },
-  infoValueLeft: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.textPrimary,
+  pdfLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     flex: 1,
   },
-  qtyChip: {
-    backgroundColor: Colors.brandBlueLight,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  qtyBadgeText: {
+  pdfName: {
     fontSize: 12,
-    fontWeight: '800',
-    color: Colors.royalBlue,
+    fontWeight: '600',
+    color: Colors.onSurface,
   },
-  packingBadge: {
-    backgroundColor: Colors.brandBlueLight,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
+  pdfMeta: {
+    fontSize: 11,
+    color: Colors.onSurfaceMuted,
+    marginTop: 2,
   },
-  packingBadgeText: {
+  viewPdfBtn: {
+    backgroundColor: Colors.darkSurface,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 999,
+  },
+  viewPdfBtnText: {
     fontSize: 12,
-    fontWeight: '800',
-    color: Colors.royalBlue,
+    fontWeight: '600',
+    color: Colors.onDarkSurface,
   },
-  subFieldLabel: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: Colors.textMuted,
-    letterSpacing: 0.7,
-    marginBottom: 8,
+  emptyNote: {
+    fontSize: 12,
+    color: Colors.onSurfaceMuted,
   },
-  chipWrap: {
+  inventoryGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
   },
-  totalChargeBox: {
-    marginTop: 12,
-    backgroundColor: Colors.royalBlue,
-    borderRadius: 16,
+  inventoryChipBox: {
+    width: '48.6%',
+    backgroundColor: Colors.canvas,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 6,
+  },
+  inventoryItemName: {
+    fontSize: 12,
+    color: Colors.onSurfaceMuted,
+    flex: 1,
+  },
+  inventoryItemQty: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.onSurface,
+    fontVariant: ['tabular-nums'],
+  },
+  specTwoCol: {
+    flexDirection: 'row',
+    gap: 12,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.outline,
+  },
+  specCol: {
+    flex: 1,
+    gap: 3,
+  },
+  specLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.onSurfaceMuted,
+  },
+  specValue: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.onSurface,
+  },
+  addonsWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  addonChip: {
+    backgroundColor: Colors.surfaceSubtle,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  addonChipText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.onSurface,
+  },
+  fareRows: {
+    gap: 8,
+  },
+  fareRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  fareLabel: {
+    fontSize: 14,
+    color: Colors.onSurfaceMuted,
+  },
+  fareVal: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.onSurface,
+    fontVariant: ['tabular-nums'],
+  },
+  finalPayoutBox: {
+    backgroundColor: Colors.primarySoft,
+    borderRadius: 12,
     padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  totalChargeLabel: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: Colors.white,
+  finalPayoutLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.onPrimarySoft,
   },
-  totalChargeFormula: {
-    fontSize: 11,
-    color: '#CBD5E1',
-    marginTop: 2,
-  },
-  totalChargeAmount: {
+  finalPayoutVal: {
     fontSize: 20,
-    fontWeight: '900',
-    color: Colors.electricLime,
+    fontWeight: '700',
+    color: Colors.onPrimarySoft,
+    fontVariant: ['tabular-nums'],
   },
   instructionsText: {
     fontSize: 13,
-    color: Colors.textSecondary,
-    lineHeight: 19,
+    color: Colors.onSurfaceMuted,
+    lineHeight: 20,
   },
-  actionButtonsRow: {
+  stickyFooter: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: Colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: Colors.outline,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     flexDirection: 'row',
     gap: 12,
-    marginTop: 4,
   },
-  rejectOrderBtn: {
+  rejectBtn: {
     flex: 1,
-    backgroundColor: Colors.roseLight,
-    borderWidth: 1.5,
-    borderColor: '#FECDD3',
+    backgroundColor: Colors.dangerContainer,
     borderRadius: 999,
-    paddingVertical: 15,
+    paddingVertical: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rejectBtnText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.onDangerContainer,
+  },
+  acceptBtn: {
+    flex: 2,
+    backgroundColor: Colors.success,
+    borderRadius: 999,
+    paddingVertical: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 8,
   },
-  rejectOrderBtnText: {
+  acceptBtnText: {
     fontSize: 14,
-    fontWeight: '900',
-    color: Colors.roseDark,
-  },
-  acceptOrderBtn: {
-    flex: 1.6,
-    backgroundColor: Colors.electricLime,
-    borderRadius: 999,
-    paddingVertical: 15,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    ...Shadows.card,
-  },
-  acceptOrderBtnText: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: Colors.electricLimeText,
+    fontWeight: '600',
+    color: Colors.onSuccess,
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(4, 30, 102, 0.55)',
-    justifyContent: 'center',
-    padding: 20,
+    backgroundColor: 'rgba(24, 24, 27, 0.7)',
+    justifyContent: 'flex-end',
   },
-  modalCard: {
+  modalSheet: {
     backgroundColor: Colors.surface,
-    borderRadius: 22,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
     padding: 20,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    ...Shadows.elevated,
+    gap: 16,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   modalTitle: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: Colors.textPrimary,
+    fontSize: 20,
+    fontWeight: '700',
+    color: Colors.onSurface,
   },
-  modalSubtitle: {
-    fontSize: 13,
-    color: Colors.textSecondary,
-    marginTop: 4,
-    marginBottom: 14,
+  modalCloseBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: Colors.surfaceSubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   reasonChipsWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-    marginBottom: 14,
   },
   reasonChip: {
     paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: Colors.surfaceMuted,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    backgroundColor: Colors.surfaceSubtle,
   },
   reasonChipActive: {
-    backgroundColor: Colors.roseLight,
-    borderColor: Colors.rose,
+    backgroundColor: Colors.darkSurface,
   },
   reasonChipText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: Colors.textSecondary,
+    fontWeight: '600',
+    color: Colors.onSurface,
   },
   reasonChipTextActive: {
-    color: Colors.roseDark,
+    color: Colors.onDarkSurface,
   },
   reasonInput: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: Colors.canvas,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: Colors.outlineStrong,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontSize: 13,
-    color: Colors.textPrimary,
-    minHeight: 72,
+    fontSize: 14,
+    color: Colors.onSurface,
+    minHeight: 68,
     textAlignVertical: 'top',
   },
-  modalActionsRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 16,
-  },
-  modalCancelBtn: {
-    flex: 1,
-    paddingVertical: 12,
+  confirmRejectBtn: {
+    backgroundColor: Colors.danger,
     borderRadius: 999,
-    backgroundColor: Colors.surfaceMuted,
+    paddingVertical: 14,
     alignItems: 'center',
   },
-  modalCancelText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.textSecondary,
-  },
-  modalConfirmRejectBtn: {
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: 999,
-    backgroundColor: Colors.roseDark,
-    alignItems: 'center',
-  },
-  modalConfirmRejectText: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: Colors.white,
+  confirmRejectText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.onDanger,
   },
 });

@@ -13,11 +13,10 @@ import {
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAppStore } from '../../src/store/authStore';
-import { Colors, Shadows } from '../../src/theme/colors';
+import { Colors } from '../../src/theme/colors';
 import { AppImages } from '../../src/constants/images';
-import { CompanyLogo } from '../../src/components/CompanyLogo';
 import { Order } from '../../src/types/models';
 
 function isOfferExpired(order: Order): boolean {
@@ -65,7 +64,7 @@ function extractArea(fullAddress: string, explicitArea?: string): string {
 
 /**
  * Home Dashboard Screen
- * Inspired by Parcel Club Royal Blue + Electric Lime aesthetic with original photography.
+ * Blinkit Partner App style matching Stitch `home_dashboard/code.html`
  */
 export default function HomeDashboardScreen() {
   const router = useRouter();
@@ -102,20 +101,34 @@ export default function HomeDashboardScreen() {
           <RefreshControl
             refreshing={isSyncing}
             onRefresh={syncWithGoogleSheet}
-            tintColor={Colors.electricLime}
+            tintColor={Colors.primary}
           />
         }
       >
-        {/* Royal Blue Hero Card (Parcel Club Inspired, No CTA Button) */}
-        <View style={[styles.heroSection, { paddingTop: topInset + 14 }]}>
-          {/* Top Brand Bar */}
-          <View style={styles.topBar}>
-            <View style={styles.brandCluster}>
-              <CompanyLogo size={40} />
-              <View>
-                <Text style={styles.brandWordmark}>PACKER</Text>
-                <Text style={styles.brandWordmark}>SOLUTIONS</Text>
+        {/* Top Dark Charcoal Header */}
+        <View style={[styles.darkHeader, { paddingTop: topInset + 16 }]}>
+          <View style={styles.headerRow}>
+            <View style={styles.headerLeft}>
+              <View style={styles.badgeRow}>
+                <View style={styles.tierPill}>
+                  <Text style={styles.tierPillText}>
+                    {vendor.tier || 'Bronze Vendor'}
+                  </Text>
+                </View>
+                <View style={styles.activePill}>
+                  <View style={styles.activeDot} />
+                  <Text style={styles.activePillText}>
+                    {vendor.active ? 'Active' : 'Inactive'}
+                  </Text>
+                </View>
               </View>
+
+              <Text style={styles.tradeName} numberOfLines={1}>
+                {vendor.trade_name || vendor.name || 'PackerSolutions Partner'}
+              </Text>
+              <Text style={styles.fleetMeta} numberOfLines={1}>
+                Partner Portal · Fleet ID #{vendor.vendor_id || 'PS-VND'}
+              </Text>
             </View>
 
             <TouchableOpacity
@@ -123,55 +136,26 @@ export default function HomeDashboardScreen() {
               onPress={() =>
                 router.push({
                   pathname: '/(tabs)/orders',
-                  params: { tab: availableOrders.length > 0 ? 'Available' : 'Upcoming' },
+                  params: {
+                    tab: availableOrders.length > 0 ? 'Available' : 'Upcoming',
+                  },
                 })
               }
-              activeOpacity={0.8}
-              accessibilityLabel="Notifications and available offers"
+              activeOpacity={0.85}
+              accessibilityLabel="Notifications"
             >
               <Ionicons
                 name="notifications-outline"
-                size={22}
-                color={Colors.white}
+                size={21}
+                color={Colors.onDarkSurface}
               />
-              {hasAlertDot && <View style={styles.bellLimeDot} />}
+              {hasAlertDot && <View style={styles.bellDot} />}
             </TouchableOpacity>
-          </View>
-
-          {/* Bold Editorial Headline */}
-          <View style={styles.headlineBlock}>
-            <View style={styles.partnerPill}>
-              <View style={styles.liveDot} />
-              <Text style={styles.partnerPillText} numberOfLines={1}>
-                {vendor.trade_name || vendor.name || 'Partner Portal'} •{' '}
-                {vendor.tier || 'Verified'}
-              </Text>
-            </View>
-            <Text style={styles.heroHeadline}>
-              Good moves{'\n'}are on{'\n'}their way.
-            </Text>
-          </View>
-
-          {/* Original Photographic Hero Visual */}
-          <View style={styles.heroImageFrame}>
-            <Image
-              source={AppImages.heroParcelCourier}
-              style={styles.heroImage}
-              resizeMode="cover"
-            />
-            <View style={styles.heroImageOverlayTag}>
-              <View style={styles.limeAccentBar} />
-              <Text style={styles.heroImageCaption}>
-                {availableOrders.length > 0
-                  ? `${availableOrders.length} new dispatch offer${availableOrders.length > 1 ? 's' : ''} ready`
-                  : `${upcomingOrders.length} active scheduled move${upcomingOrders.length === 1 ? '' : 's'}`}
-              </Text>
-            </View>
           </View>
         </View>
 
-        {/* Body Content */}
-        <View style={styles.bodyContent}>
+        {/* Main Content */}
+        <View style={styles.mainContent}>
           {/* Admin Notification Banner */}
           {adminNotification && (
             <View
@@ -191,36 +175,38 @@ export default function HomeDashboardScreen() {
                 size={18}
                 color={
                   adminNotification.type === 'approved'
-                    ? Colors.emeraldDark
-                    : Colors.roseDark
+                    ? Colors.success
+                    : Colors.danger
                 }
               />
               <Text style={styles.alertText}>{adminNotification.message}</Text>
               <TouchableOpacity onPress={dismissAdminNotification}>
-                <Ionicons name="close" size={16} color={Colors.textMuted} />
+                <Ionicons
+                  name="close"
+                  size={16}
+                  color={Colors.onSurfaceMuted}
+                />
               </TouchableOpacity>
             </View>
           )}
 
-          {/* Section Header */}
-          <View style={styles.sectionHeaderRow}>
+          {/* 2x2 Dispatch KPI Bento Grid */}
+          <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Dispatch Overview</Text>
             <TouchableOpacity
               onPress={syncWithGoogleSheet}
-              style={styles.syncChip}
-              activeOpacity={0.8}
+              activeOpacity={0.75}
             >
-              <Ionicons name="refresh" size={13} color={Colors.royalBlue} />
-              <Text style={styles.syncChipText}>
-                {isSyncing ? 'Syncing...' : 'Sync Sheet'}
+              <Text style={styles.updatedLabel}>
+                {isSyncing ? 'Syncing...' : 'Sync Sheet ↻'}
               </Text>
             </TouchableOpacity>
           </View>
 
-          {/* 2x2 KPI Bento Grid */}
           <View style={styles.kpiGrid}>
+            {/* Available Offers (Highlighted in Blinkit Yellow) */}
             <TouchableOpacity
-              style={[styles.kpiCard, styles.kpiCardHighlight]}
+              style={[styles.kpiCard, styles.kpiCardPrimary]}
               onPress={() =>
                 router.push({
                   pathname: '/(tabs)/orders',
@@ -230,13 +216,22 @@ export default function HomeDashboardScreen() {
               activeOpacity={0.85}
             >
               <View style={styles.kpiTopRow}>
-                <Text style={styles.kpiLabelDark}>AVAILABLE</Text>
-                <View style={styles.kpiDotLime} />
+                <Ionicons name="flash" size={20} color={Colors.onPrimary} />
+                <Ionicons
+                  name="arrow-forward"
+                  size={17}
+                  color={Colors.onPrimary}
+                />
               </View>
-              <Text style={styles.kpiNumberDark}>{availableOrders.length}</Text>
-              <Text style={styles.kpiSubDark}>Open offers to accept</Text>
+              <View>
+                <Text style={styles.kpiNumberPrimary}>
+                  {String(availableOrders.length).padStart(2, '0')}
+                </Text>
+                <Text style={styles.kpiLabelPrimary}>Available Offers</Text>
+              </View>
             </TouchableOpacity>
 
+            {/* Requested */}
             <TouchableOpacity
               style={styles.kpiCard}
               onPress={() =>
@@ -248,17 +243,24 @@ export default function HomeDashboardScreen() {
               activeOpacity={0.85}
             >
               <View style={styles.kpiTopRow}>
-                <Text style={styles.kpiLabel}>REQUESTED</Text>
-                <Ionicons
-                  name="time-outline"
-                  size={15}
-                  color={Colors.royalBlue}
+                <MaterialCommunityIcons
+                  name="timer-sand"
+                  size={20}
+                  color={Colors.warning}
                 />
+                <View style={styles.pendingPill}>
+                  <Text style={styles.pendingPillText}>Pending</Text>
+                </View>
               </View>
-              <Text style={styles.kpiNumber}>{requestedOrders.length}</Text>
-              <Text style={styles.kpiSub}>Awaiting admin approval</Text>
+              <View>
+                <Text style={styles.kpiNumber}>
+                  {String(requestedOrders.length).padStart(2, '0')}
+                </Text>
+                <Text style={styles.kpiLabel}>Requested</Text>
+              </View>
             </TouchableOpacity>
 
+            {/* Upcoming Jobs */}
             <TouchableOpacity
               style={styles.kpiCard}
               onPress={() =>
@@ -270,43 +272,54 @@ export default function HomeDashboardScreen() {
               activeOpacity={0.85}
             >
               <View style={styles.kpiTopRow}>
-                <Text style={styles.kpiLabel}>UPCOMING</Text>
                 <Ionicons
                   name="calendar-outline"
-                  size={15}
-                  color={Colors.emeraldDark}
+                  size={20}
+                  color={Colors.success}
                 />
+                <View style={styles.approvedPill}>
+                  <Text style={styles.approvedPillText}>Approved</Text>
+                </View>
               </View>
-              <Text style={styles.kpiNumber}>{upcomingOrders.length}</Text>
-              <Text style={styles.kpiSub}>Approved & scheduled</Text>
+              <View>
+                <Text style={styles.kpiNumber}>
+                  {String(upcomingOrders.length).padStart(2, '0')}
+                </Text>
+                <Text style={styles.kpiLabel}>Upcoming Jobs</Text>
+              </View>
             </TouchableOpacity>
 
+            {/* Completed Jobs */}
             <TouchableOpacity
               style={styles.kpiCard}
               onPress={() => router.push('/more/completed-orders')}
               activeOpacity={0.85}
             >
               <View style={styles.kpiTopRow}>
-                <Text style={styles.kpiLabel}>COMPLETED</Text>
                 <Ionicons
-                  name="checkmark-done-circle-outline"
-                  size={15}
-                  color={Colors.emeraldDark}
+                  name="checkmark-circle-outline"
+                  size={20}
+                  color={Colors.onSurfaceMuted}
                 />
+                <Text style={styles.allTimeLabel}>All Time</Text>
               </View>
-              <Text style={styles.kpiNumber}>{completedOrders.length}</Text>
-              <Text style={styles.kpiSub}>Fulfilled shifts</Text>
+              <View>
+                <Text style={styles.kpiNumber}>
+                  {String(completedOrders.length).padStart(2, '0')}
+                </Text>
+                <Text style={styles.kpiLabel}>Completed Jobs</Text>
+              </View>
             </TouchableOpacity>
           </View>
 
-          {/* Priority Dispatch Feed */}
-          <View style={styles.sectionHeaderRow}>
+          {/* Priority Queue Feed */}
+          <View style={[styles.sectionHeader, { marginTop: 4 }]}>
             <Text style={styles.sectionTitle}>Priority Queue</Text>
             <TouchableOpacity
               onPress={() => router.push('/(tabs)/orders')}
-              activeOpacity={0.8}
+              activeOpacity={0.75}
             >
-              <Text style={styles.seeAllLink}>Manage Orders →</Text>
+              <Text style={styles.viewAllLink}>View All</Text>
             </TouchableOpacity>
           </View>
 
@@ -317,84 +330,112 @@ export default function HomeDashboardScreen() {
                 style={styles.emptyImage}
                 resizeMode="cover"
               />
-              <Text style={styles.emptyTitle}>All Caught Up</Text>
+              <Text style={styles.emptyTitle}>No priority orders right now</Text>
               <Text style={styles.emptySub}>
-                No pending offers or active upcoming shifts right now. Pull down
-                to sync new assignments from Google Sheets.
+                New shifting and cargo dispatches will appear here automatically.
               </Text>
             </View>
           ) : (
-            priorityOrders.map(order => {
-              const isTransport = order.order_type === 'Transport';
-              const isAvail = isAvailableOrder(order);
-              const pickupArea = extractArea(
-                order.pickup_address,
-                order.pickup_area
-              );
-              const dropArea = extractArea(order.drop_address, order.drop_area);
-              const payout =
-                order.total_vendor_charges || order.vendor_payout || 0;
+            <View style={styles.queueList}>
+              {priorityOrders.map(order => {
+                const isTransport = order.order_type === 'Transport';
+                const isAvail = isAvailableOrder(order);
+                const pickupArea = extractArea(
+                  order.pickup_address,
+                  order.pickup_area
+                );
+                const dropArea = extractArea(
+                  order.drop_address,
+                  order.drop_area
+                );
+                const payout =
+                  order.total_vendor_charges || order.vendor_payout || 0;
 
-              return (
-                <TouchableOpacity
-                  key={order.booking_id}
-                  style={styles.priorityCard}
-                  onPress={() => router.push(`/orders/${order.booking_id}`)}
-                  activeOpacity={0.85}
-                >
-                  <Image
-                    source={
-                      isTransport
-                        ? AppImages.serviceTransport
-                        : AppImages.servicePackers
-                    }
-                    style={styles.orderThumb}
-                    resizeMode="cover"
-                  />
-                  <View style={styles.orderInfoCol}>
-                    <View style={styles.orderTopMeta}>
-                      <Text style={styles.orderIdText}>{order.booking_id}</Text>
+                return (
+                  <TouchableOpacity
+                    key={order.booking_id}
+                    style={styles.priorityCard}
+                    onPress={() => router.push(`/orders/${order.booking_id}`)}
+                    activeOpacity={0.85}
+                  >
+                    <View style={styles.cardTopRow}>
+                      <View style={styles.cardTagCluster}>
+                        <View
+                          style={[
+                            styles.dayPill,
+                            isAvail ? styles.dayPillYellow : styles.dayPillSubtle,
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.dayPillText,
+                              isAvail
+                                ? styles.dayPillTextDark
+                                : styles.dayPillTextSubtle,
+                            ]}
+                          >
+                            {isAvail ? 'OFFER' : 'SCHEDULED'}
+                          </Text>
+                        </View>
+                        <Text style={styles.monoBookingId}>
+                          #{order.booking_id}
+                        </Text>
+                      </View>
+
                       <View
                         style={[
-                          styles.statusTag,
+                          styles.statusChip,
                           isAvail
-                            ? styles.statusTagLime
-                            : styles.statusTagBlue,
+                            ? styles.statusChipYellow
+                            : styles.statusChipGreen,
                         ]}
                       >
                         <Text
                           style={[
-                            styles.statusTagText,
+                            styles.statusChipText,
                             isAvail
-                              ? styles.statusTagTextDark
-                              : styles.statusTagTextBlue,
+                              ? styles.statusChipTextYellow
+                              : styles.statusChipTextGreen,
                           ]}
                         >
-                          {isAvail ? 'New Offer' : 'Upcoming'}
+                          {isAvail ? 'New Offer' : 'Approved'}
                         </Text>
                       </View>
                     </View>
 
-                    <Text style={styles.orderTitle} numberOfLines={1}>
-                      {order.vehicle_type || order.package_name || 'Shifting'}
-                    </Text>
-
-                    <Text style={styles.orderRoute} numberOfLines={1}>
-                      {pickupArea} → {dropArea}
-                    </Text>
-
-                    <View style={styles.orderBottomRow}>
-                      <Text style={styles.orderDate} numberOfLines={1}>
-                        {order.trip_datetime || order.shifting_date || 'TBD'}
-                      </Text>
-                      <Text style={styles.orderPayout}>
-                        ₹{Number(payout).toLocaleString('en-IN')}
-                      </Text>
+                    <View style={styles.cardBodyRow}>
+                      <Image
+                        source={
+                          isTransport
+                            ? AppImages.serviceTransport
+                            : AppImages.servicePackers
+                        }
+                        style={styles.thumbImage}
+                        resizeMode="cover"
+                      />
+                      <View style={styles.cardInfoCol}>
+                        <Text style={styles.routeTitle} numberOfLines={1}>
+                          {pickupArea} → {dropArea}
+                        </Text>
+                        <Text style={styles.serviceMeta} numberOfLines={1}>
+                          {isTransport ? 'Transportation' : 'Packers & Movers'} ·{' '}
+                          {order.vehicle_type || order.package_name} ·{' '}
+                          {order.distance_km} km
+                        </Text>
+                        <View style={styles.cardFooterRow}>
+                          <Text style={styles.dateMeta} numberOfLines={1}>
+                            {order.trip_datetime || order.shifting_date || 'TBD'}
+                          </Text>
+                          <Text style={styles.payoutValue}>
+                            ₹{Number(payout).toLocaleString('en-IN')}
+                          </Text>
+                        </View>
+                      </View>
                     </View>
-                  </View>
-                </TouchableOpacity>
-              );
-            })
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
           )}
         </View>
       </ScrollView>
@@ -405,353 +446,358 @@ export default function HomeDashboardScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.canvas,
   },
   scrollContent: {
-    paddingBottom: 32,
+    paddingBottom: 28,
   },
-  heroSection: {
-    backgroundColor: Colors.royalBlue,
-    paddingHorizontal: 20,
-    paddingBottom: 24,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    ...Shadows.elevated,
+  darkHeader: {
+    backgroundColor: Colors.darkSurface,
+    paddingHorizontal: 16,
+    paddingBottom: 20,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
   },
-  topBar: {
+  headerRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
+    gap: 12,
   },
-  brandCluster: {
+  headerLeft: {
+    flex: 1,
+    gap: 4,
+  },
+  badgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
+    marginBottom: 4,
   },
-  brandWordmark: {
-    fontSize: 13,
-    fontWeight: '900',
-    color: Colors.white,
-    letterSpacing: 0.8,
-    lineHeight: 14,
+  tierPill: {
+    backgroundColor: Colors.darkSurfaceElevated,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  tierPillText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.primary,
+  },
+  activePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: Colors.successContainer,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  activeDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: Colors.success,
+  },
+  activePillText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.onSuccessContainer,
+  },
+  tradeName: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: Colors.onDarkSurface,
+    letterSpacing: -0.25,
+  },
+  fleetMeta: {
+    fontSize: 12,
+    color: Colors.onDarkSurfaceMuted,
   },
   bellButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Colors.darkSurfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
   },
-  bellLimeDot: {
+  bellDot: {
     position: 'absolute',
-    top: 9,
-    right: 10,
-    width: 9,
-    height: 9,
+    top: 8,
+    right: 8,
+    width: 10,
+    height: 10,
     borderRadius: 5,
-    backgroundColor: Colors.electricLime,
-    borderWidth: 1.5,
-    borderColor: Colors.royalBlue,
+    backgroundColor: Colors.primary,
+    borderWidth: 2,
+    borderColor: Colors.darkSurface,
   },
-  headlineBlock: {
-    marginTop: 18,
-  },
-  partnerPill: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
-    paddingHorizontal: 11,
-    paddingVertical: 5,
-    borderRadius: 999,
-    marginBottom: 12,
-  },
-  liveDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: Colors.electricLime,
-  },
-  partnerPillText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: Colors.white,
-  },
-  heroHeadline: {
-    fontSize: 36,
-    fontWeight: '900',
-    color: Colors.white,
-    lineHeight: 40,
-    letterSpacing: -1,
-  },
-  heroImageFrame: {
-    marginTop: 16,
-    borderRadius: 22,
-    overflow: 'hidden',
-    height: 176,
-    backgroundColor: Colors.royalBlueDeep,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
-  },
-  heroImage: {
-    width: '100%',
-    height: '100%',
-  },
-  heroImageOverlayTag: {
-    position: 'absolute',
-    bottom: 12,
-    left: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: 'rgba(4, 30, 102, 0.85)',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 999,
-  },
-  limeAccentBar: {
-    width: 14,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: Colors.electricLime,
-  },
-  heroImageCaption: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: Colors.white,
-  },
-  bodyContent: {
-    paddingHorizontal: 18,
-    paddingTop: 20,
+  mainContent: {
+    paddingHorizontal: 16,
+    paddingTop: 18,
     gap: 14,
   },
   alertBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    borderRadius: 14,
+    borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 11,
     borderWidth: 1,
   },
   alertSuccess: {
-    backgroundColor: Colors.emeraldLight,
-    borderColor: Colors.emerald,
+    backgroundColor: Colors.successContainer,
+    borderColor: Colors.success,
   },
   alertWarning: {
-    backgroundColor: Colors.roseLight,
-    borderColor: Colors.rose,
+    backgroundColor: Colors.dangerContainer,
+    borderColor: Colors.coralRed,
   },
   alertText: {
     flex: 1,
     fontSize: 12,
-    fontWeight: '700',
-    color: Colors.textPrimary,
+    fontWeight: '600',
+    color: Colors.onSurface,
   },
-  sectionHeaderRow: {
+  sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 2,
   },
   sectionTitle: {
-    fontSize: 17,
-    fontWeight: '900',
-    color: Colors.textPrimary,
-    letterSpacing: -0.3,
+    fontSize: 16,
+    fontWeight: '700',
+    color: Colors.onSurface,
+    letterSpacing: -0.15,
   },
-  syncChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: Colors.brandBlueLight,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
+  updatedLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.onSurfaceMuted,
   },
-  syncChipText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: Colors.royalBlue,
-  },
-  seeAllLink: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: Colors.royalBlue,
+  viewAllLink: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.onSurface,
+    textDecorationLine: 'underline',
   },
   kpiGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: 12,
   },
   kpiCard: {
-    width: '48.4%',
+    width: '48.2%',
     backgroundColor: Colors.surface,
-    borderRadius: 18,
-    padding: 15,
+    borderRadius: 16,
+    padding: 16,
     borderWidth: 1,
-    borderColor: Colors.border,
-    ...Shadows.card,
+    borderColor: Colors.outline,
+    minHeight: 116,
+    justifyContent: 'space-between',
   },
-  kpiCardHighlight: {
-    backgroundColor: Colors.electricLime,
-    borderColor: Colors.electricLimeHover,
+  kpiCardPrimary: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
   },
   kpiTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  kpiLabel: {
-    fontSize: 10,
+  kpiNumberPrimary: {
+    fontSize: 28,
     fontWeight: '800',
-    color: Colors.textMuted,
-    letterSpacing: 0.7,
+    color: Colors.onPrimary,
+    fontVariant: ['tabular-nums'],
   },
-  kpiLabelDark: {
-    fontSize: 10,
-    fontWeight: '900',
-    color: Colors.electricLimeText,
-    letterSpacing: 0.7,
-  },
-  kpiDotLime: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: Colors.royalBlue,
+  kpiLabelPrimary: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.onPrimary,
+    marginTop: 2,
   },
   kpiNumber: {
     fontSize: 28,
-    fontWeight: '900',
-    color: Colors.textPrimary,
-    marginTop: 6,
+    fontWeight: '800',
+    color: Colors.onSurface,
+    fontVariant: ['tabular-nums'],
   },
-  kpiNumberDark: {
-    fontSize: 28,
-    fontWeight: '900',
-    color: Colors.electricLimeText,
-    marginTop: 6,
+  kpiLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.onSurfaceMuted,
+    marginTop: 2,
   },
-  kpiSub: {
+  pendingPill: {
+    backgroundColor: Colors.warningContainer,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  pendingPillText: {
     fontSize: 11,
     fontWeight: '600',
-    color: Colors.textSecondary,
-    marginTop: 2,
+    color: Colors.onWarningContainer,
   },
-  kpiSubDark: {
+  approvedPill: {
+    backgroundColor: Colors.successContainer,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  approvedPillText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: Colors.royalBlueDeep,
-    marginTop: 2,
+    fontWeight: '600',
+    color: Colors.onSuccessContainer,
   },
-  emptyCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: 20,
-    padding: 20,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.border,
-    ...Shadows.card,
+  allTimeLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.onSurfaceMuted,
   },
-  emptyImage: {
-    width: 140,
-    height: 110,
-    borderRadius: 16,
-    marginBottom: 12,
-  },
-  emptyTitle: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: Colors.textPrimary,
-  },
-  emptySub: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-    textAlign: 'center',
-    marginTop: 6,
-    lineHeight: 18,
+  queueList: {
+    gap: 12,
   },
   priorityCard: {
-    flexDirection: 'row',
     backgroundColor: Colors.surface,
-    borderRadius: 18,
-    padding: 12,
-    gap: 12,
+    borderRadius: 16,
+    padding: 16,
     borderWidth: 1,
-    borderColor: Colors.border,
-    ...Shadows.card,
+    borderColor: Colors.outline,
+    gap: 12,
   },
-  orderThumb: {
-    width: 74,
-    height: 82,
-    borderRadius: 14,
-    backgroundColor: Colors.surfaceMuted,
-  },
-  orderInfoCol: {
-    flex: 1,
-    justifyContent: 'space-between',
-  },
-  orderTopMeta: {
+  cardTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
   },
-  orderIdText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: Colors.textMuted,
+  cardTagCluster: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
-  statusTag: {
+  dayPill: {
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 999,
   },
-  statusTagLime: {
-    backgroundColor: Colors.electricLime,
+  dayPillYellow: {
+    backgroundColor: Colors.primary,
   },
-  statusTagBlue: {
-    backgroundColor: Colors.brandBlueLight,
+  dayPillSubtle: {
+    backgroundColor: Colors.surfaceSubtle,
   },
-  statusTagText: {
-    fontSize: 10,
-    fontWeight: '900',
+  dayPillText: {
+    fontSize: 11,
+    fontWeight: '600',
   },
-  statusTagTextDark: {
-    color: Colors.electricLimeText,
+  dayPillTextDark: {
+    color: Colors.onPrimary,
   },
-  statusTagTextBlue: {
-    color: Colors.royalBlue,
+  dayPillTextSubtle: {
+    color: Colors.onSurface,
   },
-  orderTitle: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: Colors.textPrimary,
-  },
-  orderRoute: {
+  monoBookingId: {
     fontSize: 12,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: Colors.onSurfaceMuted,
+    fontVariant: ['tabular-nums'],
   },
-  orderBottomRow: {
+  statusChip: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  statusChipYellow: {
+    backgroundColor: Colors.primarySoft,
+  },
+  statusChipGreen: {
+    backgroundColor: Colors.successContainer,
+  },
+  statusChipText: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  statusChipTextYellow: {
+    color: Colors.onPrimarySoft,
+  },
+  statusChipTextGreen: {
+    color: Colors.onSuccessContainer,
+  },
+  cardBodyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  thumbImage: {
+    width: 64,
+    height: 64,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.outline,
+    backgroundColor: Colors.surfaceSubtle,
+  },
+  cardInfoCol: {
+    flex: 1,
+    gap: 3,
+  },
+  routeTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: Colors.onSurface,
+  },
+  serviceMeta: {
+    fontSize: 12,
+    color: Colors.onSurfaceMuted,
+  },
+  cardFooterRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 2,
+    marginTop: 4,
   },
-  orderDate: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: Colors.textMuted,
+  dateMeta: {
+    fontSize: 12,
+    color: Colors.onSurfaceMuted,
     flex: 1,
     marginRight: 8,
   },
-  orderPayout: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: Colors.royalBlue,
+  payoutValue: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: Colors.onSurface,
+    fontVariant: ['tabular-nums'],
+  },
+  emptyCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: 16,
+    padding: 24,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: Colors.outline,
+    gap: 8,
+  },
+  emptyImage: {
+    width: 120,
+    height: 96,
+    borderRadius: 12,
+    marginBottom: 4,
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: Colors.onSurface,
+  },
+  emptySub: {
+    fontSize: 12,
+    color: Colors.onSurfaceMuted,
+    textAlign: 'center',
+    lineHeight: 18,
   },
 });

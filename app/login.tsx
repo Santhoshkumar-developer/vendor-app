@@ -370,7 +370,7 @@ export default function LoginScreen() {
                 <Ionicons
                   name="checkmark-done"
                   size={18}
-                  color={Colors.white}
+                  color={Colors.onPrimary}
                 />
               </TouchableOpacity>
             </>
@@ -448,34 +448,33 @@ const styles = StyleSheet.create({
   },
   smsBanner: {
     marginTop: 18,
-    backgroundColor: Colors.surface,
-    borderRadius: 14,
+    backgroundColor: Colors.primarySoft,
+    borderRadius: 16,
     padding: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    borderLeftWidth: 4,
-    borderLeftColor: Colors.brandBlue,
-    ...Shadows.elevated,
+    borderWidth: 1,
+    borderColor: Colors.primary,
   },
   smsIconCircle: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: Colors.brandBlueLight,
+    backgroundColor: Colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   smsHeaderLabel: {
     fontSize: 10,
     fontWeight: '800',
-    color: Colors.brandBlue,
+    color: Colors.onPrimarySoft,
     letterSpacing: 0.6,
   },
   smsBodyText: {
     fontSize: 12,
     fontWeight: '600',
-    color: Colors.textPrimary,
+    color: Colors.onPrimarySoft,
     marginTop: 2,
   },
   authCard: {

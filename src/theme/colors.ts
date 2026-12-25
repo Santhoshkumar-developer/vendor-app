@@ -1,64 +1,106 @@
+/**
+ * PackerSolutions Partner Design System
+ * Exact Blinkit Partner App tokens from Stitch:
+ * - Blinkit Yellow (#F8CB46) primary actions & KPI highlights
+ * - Deep Charcoal (#18181B) dark headers & hero summary cards
+ * - Blinkit Emerald Green (#0C831F / #E8F5E9) active, approved & accept states
+ * - Coral Red (#E23744 / #BB162C / #FDECEC) reject & cancellation states
+ * - Soft Cool Gray (#F4F6F8) canvas with Pure White (#FFFFFF) cards & #E5E7EB borders
+ */
 export const Colors = {
-  // Brand & Primary (Parcel Club Royal Blue + Electric Lime Aesthetic)
-  royalBlue: '#062D8F',
-  royalBlueDeep: '#041E66',
-  royalBlueMid: '#0D3BB5',
-  electricLime: '#D9FF26',
-  electricLimeHover: '#C8F015',
-  electricLimeText: '#0B1528',
+  // Stitch Design System Canonical Tokens
+  primary: '#F8CB46',
+  onPrimary: '#18181B',
+  primaryHover: '#EDC13D',
+  primarySoft: '#FFEFCE',
+  onPrimarySoft: '#3D2E00',
 
-  navyDeep: '#062D8F',
-  navyElevated: '#0D3BB5',
-  brandBlue: '#0D3BB5',
-  brandBlueDark: '#062D8F',
-  brandBlueLight: '#EEF3FF',
-  brandBlueSoft: '#DBEAFE',
-  indigoAccent: '#4F46E5',
+  darkSurface: '#18181B',
+  onDarkSurface: '#FFFFFF',
+  darkSurfaceElevated: '#27272A',
+  onDarkSurfaceMuted: '#C4C7C9',
 
-  // Logistics & Tier Accents
-  amberGold: '#F59E0B',
-  amberDark: '#B45309',
-  amberLight: '#FEF3C7',
-  amberBorder: '#FDE68A',
-  bronzeBadgeBg: '#FFFBEB',
-  bronzeBadgeText: '#92400E',
-  bronzeIcon: '#D97706',
+  success: '#0C831F',
+  onSuccess: '#FFFFFF',
+  successContainer: '#E8F5E9',
+  onSuccessContainer: '#003907',
 
-  // Semantic Status
-  emerald: '#10B981',
-  emeraldDark: '#047857',
-  emeraldLight: '#D1FAE5',
-  rose: '#F43F5E',
-  roseDark: '#BE123C',
-  roseLight: '#FFE4E6',
-  orangeTag: '#EA580C',
-  orangeTagBg: '#FFEDD5',
+  coralRed: '#E23744',
+  danger: '#BB162C',
+  onDanger: '#FFFFFF',
+  dangerContainer: '#FDECEC',
+  onDangerContainer: '#680011',
 
-  // Surfaces & Typography
-  background: '#F4F7FC',
+  warning: '#B56100',
+  onWarning: '#060606',
+  warningAccent: '#D97707',
+  warningContainer: '#FFEDE3',
+  onWarningContainer: '#4D2600',
+
   surface: '#FFFFFF',
-  surfaceMuted: '#EDF2F9',
-  border: '#E2E8F0',
-  borderSubtle: '#F1F5F9',
-  textPrimary: '#0B1528',
-  textSecondary: '#475569',
-  textMuted: '#8B9BB4',
+  canvas: '#F4F6F8',
+  surfaceSubtle: '#EFF1F3',
+  onSurface: '#18181B',
+  onSurfaceMuted: '#5C5F61',
+  outline: '#E5E7EB',
+  outlineStrong: '#C4C7C9',
+
+  // Compatibility Aliases for Existing Components
+  royalBlue: '#18181B',
+  royalBlueDeep: '#18181B',
+  royalBlueMid: '#27272A',
+  electricLime: '#F8CB46',
+  electricLimeHover: '#EDC13D',
+  electricLimeText: '#18181B',
+
+  navyDeep: '#18181B',
+  navyElevated: '#27272A',
+  brandBlue: '#18181B',
+  brandBlueDark: '#18181B',
+  brandBlueLight: '#FFEFCE',
+  brandBlueSoft: '#FFEFCE',
+  indigoAccent: '#3D2E00',
+
+  amberGold: '#F8CB46',
+  amberDark: '#B56100',
+  amberLight: '#FFEDE3',
+  amberBorder: '#F8CB46',
+  bronzeBadgeBg: '#27272A',
+  bronzeBadgeText: '#F8CB46',
+  bronzeIcon: '#F8CB46',
+
+  emerald: '#0C831F',
+  emeraldDark: '#0C831F',
+  emeraldLight: '#E8F5E9',
+  rose: '#E23744',
+  roseDark: '#BB162C',
+  roseLight: '#FDECEC',
+  orangeTag: '#B56100',
+  orangeTagBg: '#FFEDE3',
+
+  background: '#F4F6F8',
+  surfaceMuted: '#EFF1F3',
+  border: '#E5E7EB',
+  borderSubtle: '#EFF1F3',
+  textPrimary: '#18181B',
+  textSecondary: '#5C5F61',
+  textMuted: '#5C5F61',
   white: '#FFFFFF',
 };
 
 export const Shadows = {
   card: {
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    elevation: 3,
+    shadowColor: '#18181B',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
   },
   elevated: {
-    shadowColor: '#1E293B',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 20,
-    elevation: 6,
+    shadowColor: '#18181B',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 4,
   },
 };

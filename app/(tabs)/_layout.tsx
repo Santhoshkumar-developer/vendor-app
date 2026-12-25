@@ -3,7 +3,7 @@ import { Tabs } from 'expo-router';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { Colors, Shadows } from '../../src/theme/colors';
+import { Colors } from '../../src/theme/colors';
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
@@ -13,12 +13,12 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: Colors.royalBlue,
-        tabBarInactiveTintColor: Colors.textMuted,
+        tabBarActiveTintColor: Colors.onPrimarySoft,
+        tabBarInactiveTintColor: Colors.onSurfaceMuted,
         tabBarStyle: [
           styles.tabBar,
           {
-            height: 62 + bottomInset,
+            height: 64 + bottomInset,
             paddingBottom: bottomInset,
           },
         ],
@@ -34,7 +34,7 @@ export default function TabsLayout() {
               <Ionicons
                 name={focused ? 'home' : 'home-outline'}
                 size={21}
-                color={focused ? Colors.royalBlue : String(color)}
+                color={focused ? Colors.onPrimarySoft : String(color)}
               />
             </View>
           ),
@@ -47,9 +47,9 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, focused }) => (
             <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
               <MaterialCommunityIcons
-                name={focused ? 'briefcase-check' : 'briefcase-outline'}
+                name={focused ? 'truck-fast' : 'truck-fast-outline'}
                 size={22}
-                color={focused ? Colors.royalBlue : String(color)}
+                color={focused ? Colors.onPrimarySoft : String(color)}
               />
             </View>
           ),
@@ -64,7 +64,7 @@ export default function TabsLayout() {
               <Ionicons
                 name={focused ? 'grid' : 'grid-outline'}
                 size={20}
-                color={focused ? Colors.royalBlue : String(color)}
+                color={focused ? Colors.onPrimarySoft : String(color)}
               />
             </View>
           ),
@@ -81,20 +81,19 @@ const styles = StyleSheet.create({
     paddingBottom: Platform.OS === 'ios' ? 24 : 10,
     backgroundColor: Colors.surface,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
-    ...Shadows.elevated,
+    borderTopColor: Colors.outline,
   },
   tabLabel: {
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: 11,
+    fontWeight: '700',
     marginTop: 2,
   },
   iconWrap: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 4,
-    borderRadius: 999,
+    borderRadius: 12,
   },
   iconWrapActive: {
-    backgroundColor: Colors.electricLime,
+    backgroundColor: Colors.primarySoft,
   },
 });

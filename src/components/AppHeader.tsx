@@ -61,7 +61,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               <Ionicons
                 name="arrow-back"
                 size={20}
-                color={Colors.textPrimary}
+                color={Colors.onDarkSurface}
               />
             </TouchableOpacity>
           )}
@@ -98,12 +98,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.surface,
-    paddingBottom: 14,
+    backgroundColor: Colors.darkSurface,
+    paddingBottom: 16,
     paddingHorizontal: 18,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-    ...Shadows.card,
   },
   innerRow: {
     flexDirection: 'row',
@@ -121,25 +118,23 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   backButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    backgroundColor: Colors.surfaceMuted,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Colors.darkSurfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   title: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: Colors.textPrimary,
-    letterSpacing: -0.3,
+    fontSize: 18,
+    fontWeight: '700',
+    color: Colors.onDarkSurface,
+    letterSpacing: -0.2,
   },
   subtitle: {
     fontSize: 12,
     fontWeight: '500',
-    color: Colors.textSecondary,
+    color: Colors.onDarkSurfaceMuted,
     marginTop: 2,
   },
   tierPill: {
